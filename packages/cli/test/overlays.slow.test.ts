@@ -75,6 +75,44 @@ test("opens= shows the Sheet at its side and a backdrop click closes it", async 
   });
 });
 
+test("a bottom Sheet spans the width at the bottom, scrolls inside when tall, and its button, the backdrop and Escape close it", async () => {
+  const { page, sketch } = await openPreview(
+    browser,
+    `Screen "Orders"\n  Button "Filters" opens=filters\n  Sheet "Filters" id=filters side=bottom\n    List rows=40\n`,
+  );
+  const { overlay, visibleAfter } = await open(sketch, "Filters");
+  const layout = await overlay.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return {
+      spansWidth: box.left === 0 && box.right === innerWidth,
+      atBottom: box.bottom === innerHeight,
+      capped: box.height <= innerHeight * 0.8,
+      // The body scrolls, not the panel: header and footer stay.
+      scrolls: [...el.children].some((child) => getComputedStyle(child).overflowY === "auto" && child.scrollHeight > child.clientHeight),
+    };
+  });
+  /** Closes the open Sheet with `close`, reports whether it hid, then opens it again for the next way. */
+  const closed = async (close: () => Promise<void>) => {
+    await close();
+    const hidden = await overlay.isHidden();
+    await open(sketch, "Filters");
+    return hidden;
+  };
+  expect({
+    visibleAfter,
+    layout,
+    byButton: await closed(() => overlay.getByRole("button", { name: "Close" }).click()),
+    byBackdrop: await closed(() => clickBackdrop(page)),
+    byEscape: await closed(() => page.keyboard.press("Escape")),
+  }).toEqual({
+    visibleAfter: true,
+    layout: { spansWidth: true, atBottom: true, capped: true, scrolls: true },
+    byButton: true,
+    byBackdrop: true,
+    byEscape: true,
+  });
+});
+
 test("Escape closes an open Select first, then the Dialog under it", async () => {
   const { page, sketch } = await openPreview(
     browser,

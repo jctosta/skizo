@@ -226,7 +226,12 @@ export const EMITTERS: Record<string, Emit> = {
     return figure(lines(cartesian(type, rows, cols.length - 1), labels, legend));
   },
   Dialog: (node, ctx) => dialog(node, ctx, CLASSES.Dialog, CLASSES.Dialog.content),
-  Sheet: (node, ctx) => dialog(node, ctx, CLASSES.Sheet, cx(CLASSES.Sheet.content, CLASSES.Sheet[node.props.side as keyof typeof CLASSES.Sheet])),
+  Sheet: (node, ctx) => {
+    const c = CLASSES.Sheet;
+    const side = node.props.side as "right" | "left" | "bottom";
+    const bottom = side === "bottom";
+    return dialog(node, ctx, c, cx(c.content, c[side], bottom && c.bottomCap), cx(c.body, bottom && c.bottomBody));
+  },
   /** Renders its Tabs too: triggers and panels pair up by position. */
   Tabs: (node, ctx) => {
     const c = CLASSES.Tabs;
@@ -344,7 +349,7 @@ export const EMITTERS: Record<string, Emit> = {
  * Dialog and Sheet: a backdrop and a panel, hidden until a Button's opens= shows them, or shown on load with `open`.
  * The close button, the backdrop and footer Buttons without Behavior carry data-dialog-close (SCRIPTS.dialog).
  */
-function dialog(node: Node, ctx: Ctx, c: typeof CLASSES.Dialog | typeof CLASSES.Sheet, panel: string) {
+function dialog(node: Node, ctx: Ctx, c: typeof CLASSES.Dialog | typeof CLASSES.Sheet, panel: string, body: string = c.body) {
   ctx.script("dialog");
   const b = CLASSES.Button;
   const desc = node.props.desc as string | undefined;
@@ -360,7 +365,7 @@ function dialog(node: Node, ctx: Ctx, c: typeof CLASSES.Dialog | typeof CLASSES.
       c.header,
       lines(`<h2 id="${title}" class="${c.title}">${esc(node.label!)}</h2>`, desc !== undefined && `<p class="${c.desc}">${esc(desc)}</p>`),
     ),
-    node.children.length > 0 && div(c.body, ctx.render(node.children)),
+    node.children.length > 0 && div(body, ctx.render(node.children)),
     footer && div(c.footer, lines(...footer)),
     `<button type="button" data-dialog-close class="${cx(b.base, b.variant.ghost, b.iconSize.sm, c.close)}">${iconSvg("x")}<span class="${b.hiddenLabel}">Close</span></button>`,
     "</div>",

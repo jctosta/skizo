@@ -660,7 +660,7 @@ Dialog "Edit profile" id=edit-profile desc="Click Save to keep your changes." op
       },
       {
         types: ["Sheet"],
-        summary: "A modal window at the left or right side of the Screen. The rules for a Dialog also apply to a Sheet.",
+        summary: "A modal window at the left, right or bottom side of the Screen. The rules for a Dialog also apply to a Sheet.",
         example: `Row
   Button "Filters" icon=sliders-horizontal variant=outline opens=filters
 Sheet "Filters" id=filters desc="Show fewer orders." open
@@ -670,7 +670,10 @@ Sheet "Filters" id=filters desc="Show fewer orders." open
     Button "Apply"`,
         height: 380,
         about: { Sheet: { label: "The sheet title.", props: { side: "The side that the Sheet comes from." } } },
-        shadcn: "The same as Dialog, with the `Sheet*` components and `side`.",
+        notes: [
+          "A Sheet with `side=bottom` uses the full width. Its maximum height is 80% of the screen. When the content is taller, the content scrolls and the header and footer stay.",
+        ],
+        shadcn: "The same as Dialog, with the `Sheet*` components and `side`. A bottom Sheet gets `max-h-[80vh]`, and its body gets `overflow-y-auto`.",
       },
       {
         types: ["Menu", "Item"],

@@ -202,6 +202,13 @@ export const CLASSES = {
     content: "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg",
     right: "inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
     left: "inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
+    bottom: "inset-x-0 bottom-0 h-auto border-t",
+    /**
+     * Added in every Backend to a bottom Sheet (`bottomBody` to its body): at most 80% of the screen high, and taller
+     * content scrolls in the body. The panel itself never scrolls, so header and footer stay and dropdowns are not clipped.
+     */
+    bottomCap: "max-h-[80vh]",
+    bottomBody: "min-h-0 overflow-y-auto",
     header: "flex flex-col gap-1.5 p-4",
     title: "font-medium text-foreground",
     desc: "text-sm text-muted-foreground",

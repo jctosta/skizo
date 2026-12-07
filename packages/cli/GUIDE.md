@@ -41,7 +41,7 @@ Progress            value=0..100
 Card "Title"        desc; slots: actions footer
 Tabs > Tab "Label"  active (one Tab); Tab children = its panel
 Dialog "Title"      desc open; slot: footer          direct child of Screen
-Sheet "Title"       desc open side=right|left; slot: footer   direct child of Screen
+Sheet "Title"       desc open side=right|left|bottom; slot: footer   direct child of Screen
 Menu "Trigger"      icon variant icon-only open (as Button); children: Item "Label" (destructive disabled)
 Button "Label"      variant=default|secondary|outline|ghost|destructive|link
                     size icon icon-only disabled loading opens to

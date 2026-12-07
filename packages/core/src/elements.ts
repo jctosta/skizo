@@ -216,7 +216,7 @@ export const ELEMENTS: Record<string, ElementSpec> = {
   Dialog: { label: "required", props: dialog, children: "any", parents: ["Screen"], slots: ["footer"] },
   Sheet: {
     label: "required",
-    props: { ...dialog, side: { kind: "enum", values: ["right", "left"] } },
+    props: { ...dialog, side: { kind: "enum", values: ["right", "left", "bottom"] } },
     children: "any",
     parents: ["Screen"],
     slots: ["footer"],

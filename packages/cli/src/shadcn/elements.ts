@@ -141,7 +141,10 @@ function dialog(node: Node, ctx: Ctx, { trigger, body }: { trigger?: string; bod
   const id = node.props.id as string | undefined;
   const desc = node.props.desc as string | undefined;
   // side=right is shadcn's default; a Dialog has no side.
-  const side = jsxAttrs({ side: node.props.side === "right" ? undefined : node.props.side });
+  const side = jsxAttrs({
+    side: node.props.side === "right" ? undefined : node.props.side,
+    className: node.props.side === "bottom" && CLASSES.Sheet.bottomCap,
+  });
   let state = jsxAttrs({ defaultOpen: node.props.open === true });
   if (id !== undefined) {
     const [value, set] = openState(id);
@@ -173,7 +176,7 @@ function dialog(node: Node, ctx: Ctx, { trigger, body }: { trigger?: string; bod
             ),
             `</${kind}Header>`,
           ),
-          children && wrap(`<div className="${CLASSES[kind].body}">`, children, "</div>"),
+          children && wrap(`<div className="${cx(CLASSES[kind].body, node.props.side === "bottom" && CLASSES.Sheet.bottomBody)}">`, children, "</div>"),
           footer && wrap(`<${ui("Footer")}>`, lines(...footer), `</${kind}Footer>`),
         ),
         `</${kind}Content>`,

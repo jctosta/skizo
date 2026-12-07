@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders</title>
+<style>/* preview.css */</style>
+</head>
+<body>
+<div class="flex h-screen flex-col bg-muted">
+<div role="toolbar" aria-label="Viewport" class="flex shrink-0 justify-center gap-1 border-b bg-background p-2">
+<button type="button" value="desktop" data-width="1280" aria-pressed="true" title="1280 px" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground h-8 gap-1 px-2.5 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">Desktop</button>
+<button type="button" value="tablet" data-width="768" aria-pressed="false" title="768 px" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground h-8 gap-1 px-2.5 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">Tablet</button>
+<button type="button" value="phone" data-width="390" aria-pressed="false" title="390 px" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground h-8 gap-1 px-2.5 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">Phone</button>
+</div>
+<div class="flex min-h-0 flex-1 justify-center overflow-hidden">
+<iframe title="Orders" class="shrink-0 origin-top bg-background"></iframe>
+</div>
+</div>
+<template id="sketch">
+<section data-screen="orders" class="min-h-screen p-4 md:p-6">
+<header class="mb-6 grid gap-1 grid-cols-[1fr_auto] gap-x-4">
+<h1 class="text-2xl font-semibold tracking-tight">Orders</h1>
+<div class="col-start-2 row-span-2 row-start-1 flex items-center gap-2 self-start justify-self-end">
+<button type="button" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 border-border bg-background shadow-xs hover:bg-muted hover:text-foreground h-9 gap-1.5 px-2.5" data-opens="filters" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/></svg>Filters</button>
+</div>
+</header>
+<div class="flex flex-col gap-4">
+<p class="text-sm">Pick the filters for the list.</p>
+<div data-dialog="filters" hidden>
+<div data-dialog-close class="fixed inset-0 z-50 bg-black/10 supports-backdrop-filter:backdrop-blur-xs"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="dialog-6" class="fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg inset-x-0 bottom-0 h-auto border-t max-h-[80vh]">
+<div class="flex flex-col gap-1.5 p-4">
+<h2 id="dialog-6" class="font-medium text-foreground">Filters</h2>
+<p class="text-sm text-muted-foreground">Narrow the list of orders.</p>
+</div>
+<div class="grid flex-1 auto-rows-min gap-4 px-4 min-h-0 overflow-y-auto">
+<div class="grid gap-2">
+<label for="field-7" class="flex items-center gap-2 text-sm leading-none font-medium select-none peer-disabled:cursor-not-allowed peer-disabled:opacity-50">Status</label>
+<div data-dropdown>
+<button type="button" role="combobox" id="field-7" aria-expanded="false" aria-haspopup="listbox" data-dropdown-trigger class="flex h-9 w-fit items-center justify-between gap-1.5 rounded-md border border-input bg-transparent py-2 pr-2 pl-2.5 text-sm whitespace-nowrap shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"><span class="text-muted-foreground"></span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none size-4 text-muted-foreground" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+<div role="listbox" data-dropdown-content class="absolute z-50 mt-1 min-w-36 overflow-hidden rounded-md bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10" hidden>
+<div role="option" aria-selected="false" class="relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm select-none hover:bg-accent hover:text-accent-foreground aria-selected:[&_svg]:visible">Open<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none invisible absolute right-2 size-4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+<div role="option" aria-selected="false" class="relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm select-none hover:bg-accent hover:text-accent-foreground aria-selected:[&_svg]:visible">Paid<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none invisible absolute right-2 size-4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-auto flex flex-col gap-2 p-4">
+<div data-dialog-close class="contents"><button type="button" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/80 h-9 gap-1.5 px-2.5">Apply</button></div>
+</div>
+<button type="button" data-dialog-close class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground size-8 absolute top-4 right-4"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr-only">Close</span></button>
+</div>
+</div>
+</div>
+</section>
+<script>
+// Dropdowns (Select, Menu): a [data-dropdown] holds a [data-dropdown-trigger] and a [data-dropdown-content].
+// A click on a trigger toggles its dropdown; any other click closes every open dropdown.
+// Picking a [role="option"] in a dropdown also shows it on the trigger.
+// An open dropdown that would cross the window's right edge shifts left to fit, like shadcn's.
+const fitDropdown = (content) => {
+  content.style.translate = "";
+  const overflow = content.getBoundingClientRect().right + 8 - document.documentElement.clientWidth;
+  if (overflow > 0) content.style.translate = -overflow + "px";
+};
+document.querySelectorAll("[data-dropdown-content]:not([hidden])").forEach(fitDropdown);
+document.addEventListener("click", (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const dropdown = target && target.closest("[data-dropdown]");
+  const toggled = dropdown && target.closest("[data-dropdown-trigger]") ? dropdown : null;
+  const option = dropdown && target.closest('[role="option"]');
+  if (option) {
+    const shown = dropdown.querySelector("[data-dropdown-trigger] > span");
+    shown.textContent = option.textContent;
+    shown.removeAttribute("class");
+    for (const o of dropdown.querySelectorAll('[role="option"]')) o.setAttribute("aria-selected", String(o === option));
+  }
+  for (const p of document.querySelectorAll("[data-dropdown]")) {
+    const content = p.querySelector("[data-dropdown-content]");
+    const open = p === toggled && content.hidden;
+    content.hidden = !open;
+    if (open) fitDropdown(content);
+    p.querySelector("[data-dropdown-trigger]").setAttribute("aria-expanded", String(open));
+  }
+});
+// Escape closes the open dropdowns, and only them: a Dialog under a dropdown stays open.
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const open = [...document.querySelectorAll("[data-dropdown-content]")].filter((c) => c.checkVisibility());
+  for (const content of open) {
+    content.hidden = true;
+    content.closest("[data-dropdown]").querySelector("[data-dropdown-trigger]").setAttribute("aria-expanded", "false");
+  }
+  if (open.length) event.stopImmediatePropagation();
+});
+// Dialogs and Sheets: a [data-opens] Button shows the [data-dialog] with that id;
+// a click on a [data-dialog-close] (close button, backdrop, footer Button without Behavior) or on a link (a Link,
+// a Button with to=) hides its Dialog or Sheet, also a link to the Screen already shown.
+document.addEventListener("click", (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const opener = target && target.closest("[data-opens]");
+  if (opener) {
+    for (const o of document.querySelectorAll("[data-dialog]")) if (o.dataset.dialog === opener.dataset.opens) o.hidden = false;
+    return;
+  }
+  const closer = target && target.closest("[data-dialog-close], [data-dialog] a");
+  if (closer) closer.closest("[data-dialog]").hidden = true;
+});
+// Escape closes the topmost shown Dialog or Sheet (the last in the page).
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const top = [...document.querySelectorAll("[data-dialog]")].filter((o) => o.checkVisibility()).pop();
+  if (top) top.hidden = true;
+});
+</script>
+</template>
+<script>
+// Viewport toolbar: the frame is as wide as the pressed button says, so the breakpoint classes respond as on a device.
+// A narrower window scales the frame down to fit, like a browser's device mode.
+// history.state keeps the picked width and this page's hash keeps the shown Screen, so a reload keeps both.
+// The picked width is saved with the width the page was written at (--viewport): a page written at another one opens at it.
+const frame = document.querySelector("iframe");
+const buttons = [...document.querySelectorAll("button[data-width]")];
+const written = buttons.find((b) => b.ariaPressed === "true");
+let width;
+const fit = () => {
+  const stage = frame.parentElement;
+  const scale = Math.min(1, stage.clientWidth / width);
+  frame.style.width = width + "px";
+  frame.style.height = stage.clientHeight / scale + "px";
+  frame.style.scale = String(scale);
+};
+const pick = (button) => {
+  for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
+  width = Number(button.dataset.width);
+  history.replaceState({ viewport: button.value, written: written.value }, "");
+  fit();
+};
+for (const b of buttons) b.addEventListener("click", () => pick(b));
+addEventListener("resize", fit);
+const saved = history.state?.written === written.value && buttons.find((b) => b.value === history.state.viewport);
+pick(saved || written);
+// The base keeps the sketch's #screen links inside the frame. The frame starts on this page's hash and copies its own back.
+frame.addEventListener("load", () => {
+  const sketch = frame.contentWindow;
+  sketch.addEventListener("hashchange", () => history.replaceState(history.state, "", location.href.split("#")[0] + sketch.location.hash));
+});
+frame.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="about:srcdoc">' +
+  '<script>history.replaceState(null, "", parent.location.hash)<\/script>' +
+  "<style>" + document.querySelector("style").textContent + "</style></head><body>" +
+  document.getElementById("sketch").innerHTML;
+</script>
+</body>
+</html>
