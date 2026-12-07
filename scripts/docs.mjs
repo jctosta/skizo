@@ -145,7 +145,7 @@ function facts(type, spec, about) {
 
 function elementEntry(entry) {
   const id = slug(entry.types[0]);
-  const full = /^(Screen|Sidebar)\b/.test(entry.example);
+  const full = /^(Screen|Sidebar|TabBar)\b/.test(entry.example);
   const source = full ? entry.example : `Screen "${entry.types[0]}"\n${entry.example.replace(/^/gm, "  ")}`;
   const index = frame(source, `element-${id}`, { demo: true, wrapped: !full, height: entry.height });
   const perType = entry.types
@@ -173,8 +173,14 @@ function elementEntry(entry) {
 
 const lineCount = (code) => code.trimEnd().split("\n").length;
 const charCount = (code) => code.length.toLocaleString("en");
+// Examples git ignores (local scratch such as examples/try.skz) stay out, so a local build matches CI's clean checkout.
+const ignored = new Set(
+  execFileSync("git", ["ls-files", "--others", "--ignored", "--exclude-standard", "--", "examples"], { cwd: root, encoding: "utf8" })
+    .split("\n")
+    .map((path) => path.slice("examples/".length)),
+);
 const exampleFiles = readdirSync(examplesDir)
-  .filter((f) => f.endsWith(".skz"))
+  .filter((f) => f.endsWith(".skz") && !ignored.has(f))
   .sort((a, b) => (a === "orders.skz" ? -1 : b === "orders.skz" ? 1 : a.localeCompare(b)));
 
 function exampleSection(file) {
@@ -285,7 +291,7 @@ const page = `<!doctype html>
   table.props td:first-child, table.ref td:first-child { white-space: nowrap; }
   .element { max-width: 900px; padding-bottom: 8px; }
   .demo { border: 1px solid #e5e5e5; border-radius: 12px; overflow: hidden; margin: 16px 0; }
-  .demo iframe { display: block; width: 100%; height: 96px; border: 0; background: #fff; transform-origin: 0 0; }
+  .demo iframe { display: block; width: 100%; height: 96px; margin-inline: auto; border: 0; background: #fff; transform-origin: 0 0; }
   .demo pre.code { margin: 0; border-radius: 0; }
   .facts { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 16px 0 4px; font-size: 14px; }
   .facts div { display: flex; gap: 8px; } .facts dt { color: #737373; } .facts dd { margin: 0; }
@@ -349,8 +355,9 @@ ${sections.map((s) => `<section class="prose" id="${s.id}"><h2><a href="#${s.id}
     <li>Tabs, Menus and Selects open when you click them.</li>
   </ul>
   <p class="prose">The other tabs above the source show the output of <code>skizo export --target shadcn</code>.</p>
-  <p class="prose">Each Preview opens at desktop width and is smaller to fit this page. To see the sketch at
-  tablet or phone width, click Tablet or Phone in the toolbar of the Preview.</p>
+  <p class="prose">Each Preview opens at desktop width and is smaller to fit this page. A sketch with a TabBar
+  opens at phone width. To see a sketch at a different width, click Desktop, Tablet or Phone in the toolbar of the
+  Preview.</p>
   ${examplesHtml}
 </section>
 </main>

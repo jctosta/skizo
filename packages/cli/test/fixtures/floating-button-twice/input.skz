@@ -1,0 +1,5 @@
+// A Screen has at most one floating Button, wherever each one is written.
+Screen "Notes"
+  Button "New note" icon=plus floating
+  Card "Groceries"
+    Button "Add item" icon=plus floating

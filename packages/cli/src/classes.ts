@@ -1,4 +1,5 @@
 import type { Node } from "@skizo/core";
+import { screenParts } from "./backend";
 
 /** `gap=sm|md|lg`, the same tokens in every Backend. */
 const gap = { sm: "gap-2", md: "gap-4", lg: "gap-6" } as const;
@@ -27,7 +28,7 @@ export const CLASSES = {
     headerWithActions: "grid-cols-[1fr_auto] gap-x-4",
     actions: "col-start-2 row-span-2 row-start-1 flex items-center gap-2 self-start justify-self-end",
     title: "text-2xl font-semibold tracking-tight",
-    /** With a Sidebar: the Sidebar toggle, then the title. */
+    /** With a Sidebar or back=: the Sidebar toggle, then the Back Button, then the title. */
     titleRow: "flex items-center gap-2",
     /** The Sidebar toggle: a ghost icon button that opens the Sidebar in a left Sheet on phones; from md: the column shows instead. */
     sidebarToggle: "md:hidden",
@@ -39,6 +40,18 @@ export const CLASSES = {
    * Screen puts the `nav` in the `root` column, hidden on phones, and in the left Sheet that the Sidebar toggle opens.
    */
   Sidebar: { root: "hidden w-64 shrink-0 flex-col border-r bg-muted/50 p-2 md:flex", nav: "flex flex-col gap-1" },
+  /**
+   * Plain markup in every Backend: a bar fixed to the bottom of the screen, one equal column per Link, the icon above
+   * the Label. The Screen puts it in `slot`, an in-flow block as high as the bar at the end of its main area, so the
+   * bar never covers the last content. With a Sidebar, `withSidebar` hides the slot from md: (the Sidebar shows there).
+   */
+  TabBar: {
+    slot: "h-16 shrink-0",
+    withSidebar: "md:hidden",
+    nav: "fixed inset-x-0 bottom-0 z-40 flex h-16 border-t bg-background",
+    link: "flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground",
+    icon: "size-5 shrink-0",
+  },
   /** shadcn's SidebarMenuButton look; the active Link carries aria-current="page". */
   Link: {
     root: "flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground",
@@ -202,6 +215,13 @@ export const CLASSES = {
     content: "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg",
     right: "inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
     left: "inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
+    bottom: "inset-x-0 bottom-0 h-auto border-t",
+    /**
+     * Added in every Backend to a bottom Sheet (`bottomBody` to its body): at most 80% of the screen high, and taller
+     * content scrolls in the body. The panel itself never scrolls, so header and footer stay and dropdowns are not clipped.
+     */
+    bottomCap: "max-h-[80vh]",
+    bottomBody: "min-h-0 overflow-y-auto",
     header: "flex flex-col gap-1.5 p-4",
     title: "font-medium text-foreground",
     desc: "text-sm text-muted-foreground",
@@ -227,6 +247,16 @@ export const CLASSES = {
     spinner: "animate-spin",
     /** An icon-only Label: hidden, still the accessible name. */
     hiddenLabel: "sr-only",
+    /**
+     * A floating Button, pinned at the bottom right of its Screen above the content (Overlays still cover it), with
+     * one bottom offset: above the TabBar where its Screen shows one, on phones only when a Sidebar takes over from md:.
+     */
+    floating: {
+      root: "fixed right-4 z-40 shadow-lg",
+      bottom: "bottom-4",
+      aboveTabBar: "bottom-20",
+      aboveTabBarOnPhones: "bottom-20 md:bottom-4",
+    },
   },
   /** Shared by the form-control Element types: a Label above its control, error text below. */
   Field: {
@@ -275,6 +305,13 @@ export const CLASSES = {
 
 /** Joins the truthy class strings. */
 export const cx = (...classes: (string | false | undefined)[]) => classes.filter(Boolean).join(" ");
+
+/** A floating Button's classes on `screen`, which shows the `shared` Sidebar and TabBar as screenParts says. */
+export function floatingClasses(screen: Node, shared: { sidebar?: Node; tabBar?: Node }) {
+  const f = CLASSES.Button.floating;
+  const { sidebar, tabBar } = screenParts(screen, shared);
+  return cx(f.root, tabBar ? (sidebar ? f.aboveTabBarOnPhones : f.aboveTabBar) : f.bottom);
+}
 
 /** A checked Stack or Row's classes. */
 export function flexClasses(node: Node) {

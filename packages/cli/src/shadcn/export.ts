@@ -8,23 +8,29 @@ export type { Router };
 export const ROUTER_NAMES = Object.keys(ROUTERS) as Router[];
 
 /** Screen ids the export needs for its own files, with what for: `check` refuses them (CheckOptions). */
-export const RESERVED_SCREEN_IDS: ReadonlyMap<string, string> = new Map([["app-sidebar", "for the shared Sidebar"]]);
+export const RESERVED_SCREEN_IDS: ReadonlyMap<string, string> = new Map([
+  ["app-sidebar", "for the shared Sidebar"],
+  ["app-tab-bar", "for the TabBar"],
+]);
 
 /**
  * The shadcn Export target: file name → TSX, one file per Screen, named after its id, plus `app-sidebar.tsx` for
- * the shared Sidebar (RESERVED_SCREEN_IDS keeps that name free).
+ * the shared Sidebar and `app-tab-bar.tsx` for the TabBar (RESERVED_SCREEN_IDS keeps those names free).
  */
 export function exportShadcn(document: Document, { router }: { router?: Router } = {}): Record<string, string> {
-  const { sidebar } = document;
-  const options: FileOptions = { paths: nodePaths(document), router, sidebar, clashes: new Set() };
+  const { sidebar, tabBar } = document;
+  const options: FileOptions = { paths: nodePaths(document), router, sidebar, tabBar, clashes: new Set() };
   const file = (signature: string, node: Node) => componentFile(signature, node, options);
-  const screens = document.screens.map((screen) => [`${screen.props.id}.tsx`, file(`${componentName(screen.props.id as string)}()`, screen)]);
-  if (!sidebar) return Object.fromEntries(screens);
-  return Object.fromEntries([["app-sidebar.tsx", file("AppSidebar({ current }: { current: string })", sidebar)], ...screens]);
+  const signature = "({ current }: { current: string })";
+  return Object.fromEntries([
+    ...(sidebar ? [["app-sidebar.tsx", file(`AppSidebar${signature}`, sidebar)]] : []),
+    ...(tabBar ? [["app-tab-bar.tsx", file(`AppTabBar${signature}`, tabBar)]] : []),
+    ...document.screens.map((screen) => [`${screen.props.id}.tsx`, file(`${componentName(screen.props.id as string)}()`, screen)]),
+  ]);
 }
 
 /** What a file is rendered with besides its node: the export's node paths, plus the Ctx fields every Element of it shares. */
-type FileOptions = { paths: Map<Node, string> } & Pick<Ctx, "router" | "sidebar" | "clashes">;
+type FileOptions = { paths: Map<Node, string> } & Pick<Ctx, "router" | "sidebar" | "tabBar" | "clashes">;
 
 /** `order-details` → `OrderDetailsScreen`; `2026-report` → `Screen2026ReportScreen` (no identifier starts with a digit). */
 const componentName = (id: string) => `${pascalCase(id, "Screen")}Screen`;
@@ -78,6 +84,7 @@ function renderFile(node: Node, { paths, ...shared }: FileOptions) {
   const ctx = (n: Node): Ctx => ({
     ...shared,
     path: paths.get(n)!,
+    screen: node,
     use,
     id,
     hook,

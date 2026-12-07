@@ -138,3 +138,70 @@ test("on a phone a Link in the Sidebar Sheet closes it, also the Link of the Scr
   await sheet.getByRole("link", { name: "Orders" }).click();
   expect({ opened, open: await sheet.count() }).toEqual({ opened: 1, open: 0 });
 });
+
+const TAB_BAR = `TabBar
+  Link "Home" icon=house to=home
+  Link "Search" icon=search to=search
+
+Screen "Home" id=home
+  List rows=40
+
+Screen "Search" id=search
+  Input "Search" type=search
+`;
+
+test("at phone width the TabBar shows at the bottom over no content, and a Link shows its Screen marked as current", async () => {
+  const { sketch, external } = await openPreview(browser, TAB_BAR);
+  const bar = sketch.getByRole("navigation").filter({ visible: true });
+  // Scrolled to the end, the last content ends above the bar: the bar covers nothing.
+  const layout = await bar.evaluate((nav) => {
+    scrollTo(0, document.documentElement.scrollHeight);
+    const items = document.querySelectorAll("section:not([hidden]) li");
+    return {
+      width: innerWidth,
+      atBottom: nav.getBoundingClientRect().bottom === innerHeight,
+      clear: items[items.length - 1]!.getBoundingClientRect().bottom <= nav.getBoundingClientRect().top,
+    };
+  });
+  const before = await bar.locator('[aria-current="page"]').allTextContents();
+  await bar.getByRole("link", { name: "Search" }).click();
+  await expect.poll(() => sketch.getByRole("heading", { level: 1 }).filter({ visible: true }).allTextContents()).toEqual(["Search"]);
+  expect({
+    layout,
+    before,
+    after: await sketch.getByRole("navigation").filter({ visible: true }).locator('[aria-current="page"]').allTextContents(),
+    external,
+  }).toEqual({ layout: { width: 390, atBottom: true, clear: true }, before: ["Home"], after: ["Search"], external: [] });
+});
+
+test("with a TabBar and a Sidebar, phones show the TabBar and no Sidebar toggle, and from md: the Sidebar shows and the TabBar hides", async () => {
+  const { page, sketch } = await openPreview(browser, `Sidebar\n  Link "Home" icon=house to=home\n  Link "Search" icon=search to=search\n\n${TAB_BAR}`);
+  const shown = async () => ({
+    navigation: await sketch.getByRole("navigation").filter({ visible: true }).evaluateAll((navs) => navs.map((nav) => nav.parentElement!.tagName)),
+    toggle: await sketch.getByRole("button", { name: "Menu" }).filter({ visible: true }).count(),
+  });
+  const phone = await shown();
+  await page.getByRole("button", { name: "Tablet" }).click();
+  expect({ phone, tablet: await shown() }).toEqual({
+    phone: { navigation: ["DIV"], toggle: 0 },
+    tablet: { navigation: ["ASIDE"], toggle: 0 },
+  });
+});
+
+test("at phone width a floating Button sits above the TabBar, at the right, and keeps its Behavior", async () => {
+  const { sketch } = await openPreview(
+    browser,
+    `${TAB_BAR.replace('  List rows=40', '  List rows=40\n  Button "New note" icon=plus icon-only floating opens=new-note\n  Dialog "New note" id=new-note\n    Input "Title"')}`,
+  );
+  const fab = sketch.getByRole("button", { name: "New note" });
+  const layout = await fab.evaluate((button) => {
+    const bar = document.querySelector("section:not([hidden]) nav")!.getBoundingClientRect();
+    const box = button.getBoundingClientRect();
+    return { aboveBar: box.bottom <= bar.top, atRight: innerWidth - box.right === 16 };
+  });
+  await fab.click();
+  expect({ layout, opened: await sketch.getByRole("dialog", { name: "New note" }).isVisible() }).toEqual({
+    layout: { aboveBar: true, atRight: true },
+    opened: true,
+  });
+});

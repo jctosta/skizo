@@ -1,0 +1,1 @@
+input.skz:6  TabBar  only one TabBar per file (line 2 is shared too)

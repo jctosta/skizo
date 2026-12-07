@@ -1,0 +1,1 @@
+input.skz:4  Link  needs icon=... in a TabBar (the bar shows the icon above the Label)

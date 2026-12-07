@@ -1,0 +1,11 @@
+// A TabBar holds 2 to 5 Links: six is one too many.
+TabBar
+  Link "Home" icon=house to=home
+  Link "Search" icon=search to=home
+  Link "Trips" icon=plane to=home
+  Link "Saved" icon=heart to=home
+  Link "Inbox" icon=inbox to=home
+  Link "Profile" icon=user to=home
+
+Screen "Home" id=home
+  "Good morning"

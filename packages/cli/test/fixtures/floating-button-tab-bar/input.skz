@@ -1,0 +1,18 @@
+// Above the TabBar where the Screen shows one: on every width with only a TabBar, on phones only with a Sidebar too.
+Sidebar
+  Link "Notes" icon=notebook to=notes
+  Link "Settings" icon=settings to=settings
+
+TabBar
+  Link "Notes" icon=notebook to=notes
+  Link "Settings" icon=settings to=settings
+
+Screen "Notes" id=notes
+  Card "Groceries"
+    Button "Add" icon=plus floating to=settings
+
+Screen "Settings" id=settings
+  "Nothing to set yet"
+
+Screen "Welcome" id=welcome plain
+  Button "Start" icon=arrow-right floating to=notes

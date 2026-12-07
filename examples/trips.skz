@@ -1,0 +1,67 @@
+Sidebar
+  Link "Trips" icon=plane to=trips
+  Link "Explore" icon=compass to=explore
+  Link "Profile" icon=user to=profile
+
+TabBar
+  Link "Trips" icon=plane to=trips
+  Link "Explore" icon=compass to=explore
+  Link "Profile" icon=user to=profile
+
+Screen "Trips" id=trips subtitle="2 trips coming up"
+  actions
+    Button "Filters" icon=sliders-horizontal icon-only variant=ghost opens=filters
+  Card "Lisbon" desc="12 to 18 March, 2 travelers"
+    actions
+      Badge "Booked"
+    Image "Lisbon at sunset"
+    footer
+      Button "View trip" variant=outline to=lisbon
+  Card "Porto" desc="2 to 5 April, 1 traveler"
+    actions
+      Badge "Planning" variant=secondary
+    Progress value=40
+    Text "4 of 10 items booked" muted size=sm
+  Button "New trip" icon=plus floating opens=new-trip
+  Sheet "Filters" id=filters side=bottom desc="Show fewer trips."
+    Radio "When" options="Upcoming,Past,All" value=Upcoming
+    Switch "Only booked trips"
+    footer
+      Button "Apply"
+  Sheet "New trip" id=new-trip side=bottom desc="Where do you want to go?"
+    Input "Destination" placeholder="City or country"
+    Select "Travelers" options="1,2,3,4 or more" value=1
+    footer
+      Button "Create trip"
+
+Screen "Lisbon" id=lisbon back=trips subtitle="12 to 18 March"
+  actions
+    Menu "Trip actions" icon=ellipsis icon-only variant=ghost
+      Item "Share trip"
+      Item "Cancel trip" destructive
+  Image "Lisbon at sunset" ratio=21:9
+  Tabs
+    Tab "Plan"
+      List items="Day 1: Alfama walking tour,Day 2: Belém and the tower,Day 3: Sintra day trip"
+    Tab "Bookings"
+      Table cols="Booking,Dates,Status"
+        | Flight TP 1351 | 12 Mar | Confirmed
+        | Baixa House hotel | 12 to 18 Mar | Confirmed
+  Button "Add a day" icon=plus floating
+
+Screen "Explore" id=explore
+  Input "Search" type=search placeholder="Search places"
+  Grid
+    Card "Madeira" desc="Hikes and ocean views"
+      Image "Madeira cliffs" ratio=4:3
+    Card "Algarve" desc="Beaches and caves"
+      Image "Algarve coast" ratio=4:3
+
+Screen "Profile" id=profile
+  Row gap=md align=center
+    Avatar "Ana Souza" size=lg
+    Stack gap=sm
+      Text "Ana Souza" bold
+      Text "ana@example.com" muted size=sm
+  Switch "Trip reminders" checked
+  Button "Sign out" variant=outline

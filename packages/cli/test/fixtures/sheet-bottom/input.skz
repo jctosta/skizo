@@ -1,0 +1,9 @@
+// side=bottom: the Sheet rises from the bottom, spans the width and scrolls inside when its content is tall.
+Screen "Orders"
+  actions
+    Button "Filters" icon=funnel variant=outline opens=filters
+  Text "Pick the filters for the list."
+  Sheet "Filters" id=filters side=bottom desc="Narrow the list of orders."
+    Select "Status" options="Open,Paid"
+    footer
+      Button "Apply"

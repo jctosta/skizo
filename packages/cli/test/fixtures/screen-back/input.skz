@@ -1,0 +1,11 @@
+// back= draws an icon-only Back Button before the title that goes to that Screen, also next to the Sidebar toggle.
+Sidebar
+  Link "Orders" icon=package to=orders
+
+Screen "Orders" id=orders
+  Button "Open order" to=order
+
+Screen "Order #1042" id=order back=orders subtitle="Placed on 2 November"
+  actions
+    Button "Refund" variant=outline
+  "Paid with a card ending in 4242."

@@ -1,0 +1,14 @@
+// With a TabBar and a Sidebar, phones show the TabBar and no Sidebar toggle; from md: the Sidebar shows instead.
+Sidebar
+  Link "Inbox" icon=inbox to=inbox
+  Link "Archive" icon=archive to=archive
+
+TabBar
+  Link "Inbox" icon=inbox to=inbox
+  Link "Archive" icon=archive to=archive
+
+Screen "Inbox" id=inbox
+  "3 new messages"
+
+Screen "Archive" id=archive
+  "Nothing archived yet"

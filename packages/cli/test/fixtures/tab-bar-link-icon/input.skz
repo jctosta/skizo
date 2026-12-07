@@ -1,0 +1,10 @@
+// Each TabBar Link needs an icon: the bar shows it above the Label.
+TabBar
+  Link "Home" icon=house to=home
+  Link "Search" to=search
+
+Screen "Home" id=home
+  "Good morning"
+
+Screen "Search" id=search
+  "Find a place"

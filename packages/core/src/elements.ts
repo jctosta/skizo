@@ -41,9 +41,9 @@ export type ElementSpec = {
   infer?: (node: Node, parent?: Node) => void;
   /**
    * Rules the generic checks can't express; reports only, never changes the AST. Runs after `infer`, before the
-   * children are walked; `line` defaults to the Element's.
+   * children are walked; `line` and `type` default to the Element's (a rule about a descendant passes the descendant's).
    */
-  check?: (node: Node, err: (message: string, line?: number) => void, parent?: Node) => void;
+  check?: (node: Node, err: (message: string, line?: number, type?: string) => void, parent?: Node) => void;
   /** A flag at most one child may set; with `firstByDefault`, the first child gets it when none does. */
   exclusive?: { flag: string; firstByDefault?: true };
   /** Props any direct child (not in a slot) may set, whatever its type: Grid's span. Anywhere else they are an error. */
@@ -97,10 +97,13 @@ const flex = {
  * Screens go only at the top level; that rule lives in validate.ts.
  */
 export const ELEMENTS: Record<string, ElementSpec> = {
-  /** Every Screen gets an id: the slug of its Label when it has no id=. `plain` hides the shared Sidebar. */
+  /**
+   * Every Screen gets an id: the slug of its Label when it has no id=. `plain` hides the shared Sidebar. back= puts a
+   * Back Button before the title that goes to that Screen.
+   */
   Screen: {
     label: "required",
-    props: { id: { kind: "string" }, subtitle: { kind: "string" }, plain: { kind: "flag" } },
+    props: { id: { kind: "string" }, subtitle: { kind: "string" }, plain: { kind: "flag" }, back: { kind: "ref", to: ["Screen"] } },
     children: "any",
     slots: ["actions"],
     infer(node) {
@@ -110,6 +113,11 @@ export const ELEMENTS: Record<string, ElementSpec> = {
     check(node, err) {
       if (node.props.id === undefined && node.label !== undefined) err("cannot derive an id from the Label (add id=name)");
       if (node.props.plain === true && node.children.some((child) => child.type === "Sidebar")) err("has both its own Sidebar and plain (keep one)");
+      // Before the children are walked: raw props, where a written flag is already true.
+      const [first, ...extra] = descendants(node)
+        .filter((child) => child.type === "Button" && child.props.floating === true)
+        .sort((a, b) => a.line - b.line);
+      for (const button of extra) err(`only one Button per Screen can be floating (line ${first!.line} is floating too)`, button.line, button.type);
     },
   },
   /**
@@ -132,10 +140,29 @@ export const ELEMENTS: Record<string, ElementSpec> = {
       if (parent?.type === "Screen" && parent.children.indexOf(node) > 0) err("must be the first child of its Screen");
     },
   },
+  /**
+   * The bottom navigation of a phone app: written once at the top level, before the first Screen (validate.ts places
+   * it in Document.tabBar), and shown on every Screen that is not plain.
+   */
+  TabBar: {
+    label: "none",
+    props: {},
+    children: ["Link"],
+    check(node, err) {
+      const n = node.children.length;
+      if (n < 2 || n > 5) err(`holds 2 to 5 Links, not ${n}`);
+    },
+  },
   Link: {
     label: "required",
     props: { icon: { kind: "icon" }, active: { kind: "flag" }, to: { kind: "ref", to: ["Screen"] } },
-    parents: ["Sidebar"],
+    parents: ["Sidebar", "TabBar"],
+    check(node, err, parent) {
+      if (parent?.type !== "TabBar") return;
+      if (node.props.icon === undefined) err("needs icon=... in a TabBar (the bar shows the icon above the Label)");
+      if (node.props.to === undefined) err("needs to=... in a TabBar (the bar marks the Link whose to= is the current Screen)");
+      if (node.props.active === true) err("takes no active in a TabBar (each Screen marks the Link whose to= is that Screen)");
+    },
   },
   Heading: { label: "required", props: { level: { kind: "enum", values: ["2", "1", "3", "4"] } } },
   Text: {
@@ -216,7 +243,7 @@ export const ELEMENTS: Record<string, ElementSpec> = {
   Dialog: { label: "required", props: dialog, children: "any", parents: ["Screen"], slots: ["footer"] },
   Sheet: {
     label: "required",
-    props: { ...dialog, side: { kind: "enum", values: ["right", "left"] } },
+    props: { ...dialog, side: { kind: "enum", values: ["right", "left", "bottom"] } },
     children: "any",
     parents: ["Screen"],
     slots: ["footer"],
@@ -245,12 +272,15 @@ export const ELEMENTS: Record<string, ElementSpec> = {
       "icon-only": { kind: "flag" },
       disabled: { kind: "flag" },
       loading: { kind: "flag" },
+      /** Pinned at the bottom right of its Screen, above the TabBar (one per Screen: Screen's check). */
+      floating: { kind: "flag" },
       opens: { kind: "ref", to: ["Dialog", "Sheet"] },
       to: { kind: "ref", to: ["Screen"] },
     },
     check(node, err, parent) {
       iconOnly(node, err, parent);
       if (node.props.opens !== undefined && node.props.to !== undefined) err("has both opens= and to= (keep one)");
+      if (node.props.floating === true && node.props.icon === undefined) err("floating needs icon=... too");
     },
   },
   Input: {
@@ -293,6 +323,10 @@ export const ELEMENTS: Record<string, ElementSpec> = {
     },
   },
 };
+
+/** Every Element under `node`, in its children and its slots, at any depth. */
+const descendants = (node: Node): Node[] =>
+  [...node.children, ...(node.slots?.actions ?? []), ...(node.slots?.footer ?? [])].flatMap((child) => [child, ...descendants(child)]);
 
 /** "Order list" → "order-list". */
 export const slugify = (label: string) =>

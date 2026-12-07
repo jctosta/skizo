@@ -99,7 +99,7 @@ node packages/cli/dist/cli.mjs --help`)}`,
     html: `
 <p>Coding agents such as Claude Code, Codex and Cursor write Skizo. You look at the Preview and tell the agent
 what to change.</p>
-<p>The command <code>skizo guide</code> prints the Guide. The Guide holds the full language in about 1,300
+<p>The command <code>skizo guide</code> prints the Guide. The Guide holds the full language in about 1,350
 tokens. An agent needs no other document.</p>
 <p>Add these lines to the instructions for your agent, for example in <code>AGENTS.md</code> or
 <code>CLAUDE.md</code>:</p>
@@ -188,11 +188,13 @@ case, for example <code>plus</code>, <code>house</code> or <code>trash-2</code>.
     id: "behavior",
     title: "Behavior",
     html: `
-<p>Behavior is the effect of a click that you write in the source. Skizo has two kinds of Behavior:</p>
+<p>Behavior is the effect of a click that you write in the source. Skizo has three kinds of Behavior:</p>
 <ul>
   <li><code>opens=id</code> on a Button shows the Dialog or Sheet with that id. The Dialog or Sheet must be on
   the same Screen.</li>
-  <li><code>to=screen-id</code> on a Button or a Sidebar Link shows a different Screen of the file.</li>
+  <li><code>to=screen-id</code> on a Button, a Sidebar Link or a TabBar Link shows a different Screen of the file.</li>
+  <li><code>back=screen-id</code> on a Screen puts a Back button before the title. The button shows the Screen
+  with that id.</li>
 </ul>
 <p>All other interactions work without Behavior:</p>
 <ul>
@@ -232,7 +234,17 @@ it from the left. The Preview and the export use the same Tailwind classes: <cod
 Phone (390 px). If the window is narrower than the width, the Preview makes the sketch smaller to fit the
 window. To open the Preview at a width, use <code>--viewport</code>:</p>
 ${h.sh("skizo preview orders.skz --viewport phone")}
-<p>With <code>--watch</code>, the page keeps the width and the Screen after each reload.</p>`,
+<p>With <code>--watch</code>, the page keeps the width and the Screen after each reload.</p>
+<h3>Phone apps</h3>
+<p>Write a TabBar before the first Screen to sketch a phone app. The TabBar is the bottom navigation of all
+Screens. The Preview of a file with a TabBar opens at phone width. These items also help on a phone:</p>
+<ul>
+  <li><code>back=screen-id</code> on a Screen puts a Back button before the title.</li>
+  <li>A Button with the <code>floating</code> flag stays at the bottom right of the Screen, above the TabBar.</li>
+  <li>A Sheet with <code>side=bottom</code> comes up from the bottom of the Screen.</li>
+</ul>
+<p>A file can have a Sidebar and a TabBar. Then a phone shows the TabBar, and a tablet or a desktop shows the
+Sidebar. The <a href="#example-trips">trips.skz</a> example shows all these items.</p>`,
   },
   {
     id: "cli",
@@ -303,8 +315,8 @@ Screen becomes one file with the name of its id. For example, <code>orders.tsx</
 ];
 
 /**
- * The Element reference. `example` is Skizo source: wrapped in a Screen unless it starts with one or with a shared
- * Sidebar (then the Screen header is shown). `about[Type].position` replaces the Position fact from the schema. `height` fixes the demo height in sketch px (before the demo scales to fit), for Overlays that render out of flow.
+ * The Element reference. `example` is Skizo source: wrapped in a Screen unless it starts with one, with a shared
+ * Sidebar or with a TabBar (then the Screen header is shown). `about[Type].position` replaces the Position fact from the schema. `height` fixes the demo height in sketch px (before the demo scales to fit), for Overlays that render out of flow.
  * `about[Type]` holds the Label's meaning and per-prop descriptions.
  */
 export const GROUPS = [
@@ -325,12 +337,13 @@ export const GROUPS = [
             props: {
               id: "The target of to=. If you do not write it, Skizo makes it from the Label.",
               subtitle: "A muted line below the title.",
-              plain: "Shows no shared Sidebar on this Screen, for example on a sign-in Screen.",
+              plain: "Shows no shared Sidebar and no TabBar on this Screen, for example on a sign-in Screen.",
+              back: "Puts a Back button before the title. The button goes to the Screen with this id, for example from a detail Screen to its list.",
             },
           },
         },
         notes: ["The `actions` slot puts Elements on the right side of the header row."],
-        shadcn: "A `<main>` element with a header row for the title, the subtitle and the actions.",
+        shadcn: "A `<main>` element with a header row for the title, the subtitle and the actions. With `back=`, a ghost icon `Button` before the title links to that Screen, with the `Link` of your router when you use `--router`.",
       },
       {
         types: ["Sidebar", "Link"],
@@ -359,10 +372,37 @@ Screen "Archive" id=archive
           "A Screen with its own Sidebar shows its own Sidebar. Write the Sidebar as the first child of the Screen.",
           "A Screen with the `plain` flag shows no Sidebar.",
           "No Screen can have the id `app-sidebar`. The export uses this name for the file of the shared Sidebar.",
-          "A Link can only be in a Sidebar. For a link in the page, write `Button variant=link to=...`.",
+          "A Link can only be in a Sidebar or a TabBar. For a link in the page, write `Button variant=link to=...`.",
           "On a phone (narrower than 768 px), the Sidebar is hidden. A button with the `menu` icon comes before the Screen title. The button opens the Sidebar as a Sheet from the left. A Link in the Sheet shows its Screen and closes the Sheet.",
         ],
         shadcn: "A `<nav>` with plain `<a>` links, or the `Link` of your router with `--router`. The active link gets `aria-current=\"page\"`. The Screen puts the `<nav>` in an `<aside>` column with `hidden md:flex`. It also puts the `<nav>` in a `Sheet side=\"left\"`, which a `md:hidden` `SheetTrigger` Button opens. A shared Sidebar becomes `app-sidebar.tsx`, which exports `AppSidebar({ current })`, the `<nav>`. Each Screen that shows it renders `<AppSidebar current=\"screen-id\" />` in the column and in the Sheet.",
+      },
+      {
+        types: ["TabBar"],
+        summary: "The bottom navigation of a phone app. Write the TabBar one time, at the top level before the first Screen. Then each Screen shows it at the bottom. The Link with `to=` set to the current Screen shows as active.",
+        example: `TabBar
+  Link "Home" icon=house to=home
+  Link "Search" icon=search to=search
+  Link "Profile" icon=user to=profile
+
+Screen "Home" id=home
+  Text "Click Search in the tab bar."
+
+Screen "Search" id=search
+  Input "Search" type=search placeholder="Find a place"
+
+Screen "Profile" id=profile
+  Text "Ana Souza"`,
+        height: 300,
+        about: { TabBar: { position: "The top level before the first Screen" } },
+        notes: [
+          "A TabBar holds 2 to 5 Links. Each Link must have an `icon=` and a `to=`. Do not write `active` on these Links.",
+          "A file can have one TabBar. A Screen with the `plain` flag shows no TabBar.",
+          "The Preview of a file with a TabBar opens at phone width. Use `--viewport` to open it at a different width.",
+          "With a TabBar and a Sidebar, a phone shows the TabBar and no menu button. A tablet or a desktop shows the Sidebar and no TabBar.",
+          "No Screen can have the id `app-tab-bar`. The export uses this name for the file of the TabBar.",
+        ],
+        shadcn: "A `<nav>` fixed to the bottom of the screen, with plain `<a>` links or the `Link` of your router with `--router`. The active link gets `aria-current=\"page\"`. The TabBar becomes `app-tab-bar.tsx`, which exports `AppTabBar({ current })`. Each Screen that shows it renders `<AppTabBar current=\"screen-id\" />` at the end of its `<main>`, in a block as high as the bar. With a Sidebar, that block has `md:hidden`.",
       },
     ],
   },
@@ -597,9 +637,14 @@ Row gap=sm align=center
               to: "Shows the Screen with this id. A Button can have opens= or to=, not the two.",
               loading: "Shows a spinner and disables the Button.",
               disabled: "Shows the Button as not available. With to=, the Button has no link.",
+              floating: "Keeps the Button at the bottom right of the Screen, above the content. The Button must have an icon=.",
             },
           },
         },
+        notes: [
+          "A Screen can have one floating Button. When the Screen shows a TabBar, the floating Button is above the TabBar.",
+        ],
+        shadcn: "A `Button` with `variant` and `size`. With `to=`, the Button renders the link with `asChild`. A floating Button gets the classes `fixed right-4 bottom-4 z-40 shadow-lg`, with `bottom-20` above a TabBar.",
       },
       {
         types: ["Input"],
@@ -660,7 +705,7 @@ Dialog "Edit profile" id=edit-profile desc="Click Save to keep your changes." op
       },
       {
         types: ["Sheet"],
-        summary: "A modal window at the left or right side of the Screen. The rules for a Dialog also apply to a Sheet.",
+        summary: "A modal window at the left, right or bottom side of the Screen. The rules for a Dialog also apply to a Sheet.",
         example: `Row
   Button "Filters" icon=sliders-horizontal variant=outline opens=filters
 Sheet "Filters" id=filters desc="Show fewer orders." open
@@ -670,7 +715,10 @@ Sheet "Filters" id=filters desc="Show fewer orders." open
     Button "Apply"`,
         height: 380,
         about: { Sheet: { label: "The sheet title.", props: { side: "The side that the Sheet comes from." } } },
-        shadcn: "The same as Dialog, with the `Sheet*` components and `side`.",
+        notes: [
+          "A Sheet with `side=bottom` uses the full width. Its maximum height is 80% of the screen. When the content is taller, the content scrolls and the header and footer stay.",
+        ],
+        shadcn: "The same as Dialog, with the `Sheet*` components and `side`. A bottom Sheet gets `max-h-[80vh]`, and its body gets `overflow-y-auto`.",
       },
       {
         types: ["Menu", "Item"],

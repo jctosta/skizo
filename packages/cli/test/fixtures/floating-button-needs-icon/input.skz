@@ -1,0 +1,3 @@
+// A floating Button needs an icon.
+Screen "Notes"
+  Button "New note" floating

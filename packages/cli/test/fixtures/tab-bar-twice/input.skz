@@ -1,0 +1,11 @@
+// A file has at most one TabBar.
+TabBar
+  Link "Home" icon=house to=home
+  Link "Search" icon=search to=home
+
+TabBar
+  Link "Home" icon=house to=home
+  Link "Search" icon=search to=home
+
+Screen "Home" id=home
+  "Good morning"

@@ -1,0 +1,6 @@
+// floating pins a Button at the bottom right of its Screen; it keeps its Behavior.
+Screen "Notes" id=notes
+  List items="Groceries,Ideas,Books"
+  Button "New note" icon=plus icon-only floating opens=new-note
+  Dialog "New note" id=new-note
+    Input "Title"

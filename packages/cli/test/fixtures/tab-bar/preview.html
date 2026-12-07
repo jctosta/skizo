@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home</title>
+<style>/* preview.css */</style>
+</head>
+<body>
+<div class="flex h-screen flex-col bg-muted">
+<div role="toolbar" aria-label="Viewport" class="flex shrink-0 justify-center gap-1 border-b bg-background p-2">
+<button type="button" value="desktop" data-width="1280" aria-pressed="false" title="1280 px" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground h-8 gap-1 px-2.5 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">Desktop</button>
+<button type="button" value="tablet" data-width="768" aria-pressed="false" title="768 px" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground h-8 gap-1 px-2.5 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">Tablet</button>
+<button type="button" value="phone" data-width="390" aria-pressed="true" title="390 px" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground h-8 gap-1 px-2.5 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">Phone</button>
+</div>
+<div class="flex min-h-0 flex-1 justify-center overflow-hidden">
+<iframe title="Home" class="shrink-0 origin-top bg-background"></iframe>
+</div>
+</div>
+<template id="sketch">
+<section data-screen="home" class="min-h-screen p-4 md:p-6">
+<header class="mb-6 grid gap-1">
+<h1 class="text-2xl font-semibold tracking-tight">Home</h1>
+</header>
+<div class="flex flex-col gap-4">
+<p class="text-sm">Good morning</p>
+</div>
+<div class="h-16 shrink-0">
+<nav class="fixed inset-x-0 bottom-0 z-40 flex h-16 border-t bg-background">
+<a href="#home" aria-current="page" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</a>
+<a href="#search" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>Search</a>
+<a href="#profile" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+</nav>
+</div>
+</section>
+<section hidden data-screen="search" class="min-h-screen p-4 md:p-6">
+<header class="mb-6 grid gap-1">
+<h1 class="text-2xl font-semibold tracking-tight">Search</h1>
+</header>
+<div class="flex flex-col gap-4">
+<div class="grid gap-2">
+<label for="field-12" class="flex items-center gap-2 text-sm leading-none font-medium select-none peer-disabled:cursor-not-allowed peer-disabled:opacity-50">Search</label>
+<input id="field-12" type="search" placeholder="Find a place" class="h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm">
+</div>
+</div>
+<div class="h-16 shrink-0">
+<nav class="fixed inset-x-0 bottom-0 z-40 flex h-16 border-t bg-background">
+<a href="#home" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</a>
+<a href="#search" aria-current="page" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>Search</a>
+<a href="#profile" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+</nav>
+</div>
+</section>
+<section hidden data-screen="profile" class="min-h-screen p-4 md:p-6">
+<header class="mb-6 grid gap-1">
+<h1 class="text-2xl font-semibold tracking-tight">Profile</h1>
+</header>
+<div class="flex flex-col gap-4">
+<a href="#sign-in" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 border-border bg-background shadow-xs hover:bg-muted hover:text-foreground h-9 gap-1.5 px-2.5">Sign out</a>
+</div>
+<div class="h-16 shrink-0">
+<nav class="fixed inset-x-0 bottom-0 z-40 flex h-16 border-t bg-background">
+<a href="#home" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</a>
+<a href="#search" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>Search</a>
+<a href="#profile" aria-current="page" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+</nav>
+</div>
+</section>
+<section hidden data-screen="sign-in" class="min-h-screen p-4 md:p-6">
+<header class="mb-6 grid gap-1">
+<h1 class="text-2xl font-semibold tracking-tight">Sign in</h1>
+</header>
+<div class="flex flex-col gap-4">
+<a href="#home" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/80 h-9 gap-1.5 px-2.5">Continue</a>
+</div>
+</section>
+<script>
+// Screens (to=): one shows at a time. A to= is a link to #<screen id>; the hash picks the Screen,
+// so the back button works and a preview --watch reload stays on it. No hash: the first Screen.
+const showScreen = () => {
+  const screens = [...document.querySelectorAll("[data-screen]")];
+  const id = decodeURIComponent(location.hash.slice(1));
+  const shown = screens.find((s) => s.dataset.screen === id) || screens[0];
+  for (const s of screens) s.hidden = s !== shown;
+};
+// A Screen shows as it loads, like a remounted page: Dialogs and Sheets opened since close, those flagged open show again.
+const dialogs = [...document.querySelectorAll("[data-dialog]")].map((o) => [o, o.hidden]);
+addEventListener("hashchange", () => {
+  for (const [o, hidden] of dialogs) o.hidden = hidden;
+  showScreen();
+  scrollTo(0, 0);
+});
+showScreen();
+</script>
+</template>
+<script>
+// Viewport toolbar: the frame is as wide as the pressed button says, so the breakpoint classes respond as on a device.
+// A narrower window scales the frame down to fit, like a browser's device mode.
+// history.state keeps the picked width and this page's hash keeps the shown Screen, so a reload keeps both.
+// The picked width is saved with the width the page was written at (--viewport): a page written at another one opens at it.
+const frame = document.querySelector("iframe");
+const buttons = [...document.querySelectorAll("button[data-width]")];
+const written = buttons.find((b) => b.ariaPressed === "true");
+let width;
+const fit = () => {
+  const stage = frame.parentElement;
+  const scale = Math.min(1, stage.clientWidth / width);
+  frame.style.width = width + "px";
+  frame.style.height = stage.clientHeight / scale + "px";
+  frame.style.scale = String(scale);
+};
+const pick = (button) => {
+  for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
+  width = Number(button.dataset.width);
+  history.replaceState({ viewport: button.value, written: written.value }, "");
+  fit();
+};
+for (const b of buttons) b.addEventListener("click", () => pick(b));
+addEventListener("resize", fit);
+const saved = history.state?.written === written.value && buttons.find((b) => b.value === history.state.viewport);
+pick(saved || written);
+// The base keeps the sketch's #screen links inside the frame. The frame starts on this page's hash and copies its own back.
+frame.addEventListener("load", () => {
+  const sketch = frame.contentWindow;
+  sketch.addEventListener("hashchange", () => history.replaceState(history.state, "", location.href.split("#")[0] + sketch.location.hash));
+});
+frame.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="about:srcdoc">' +
+  '<script>history.replaceState(null, "", parent.location.hash)<\/script>' +
+  "<style>" + document.querySelector("style").textContent + "</style></head><body>" +
+  document.getElementById("sketch").innerHTML;
+</script>
+</body>
+</html>

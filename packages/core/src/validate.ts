@@ -2,6 +2,19 @@ import type { CheckError, Document, Node } from "./ast";
 import { ELEMENTS, type ElementSpec, type PropSpec } from "./elements";
 import { didYouMean } from "./nearest";
 
+/**
+ * Top-level Element types that every Screen shares when written before the first Screen: the Document key each goes
+ * to, and why a second one or a later one is an error.
+ */
+const SHARED = {
+  Sidebar: {
+    key: "sidebar",
+    twice: "only one Sidebar per file can be shared",
+    late: "must come before the first Screen to be shared (or go first inside a Screen)",
+  },
+  TabBar: { key: "tabBar", twice: "only one TabBar per file", late: "must come before the first Screen (it shows on every Screen)" },
+} as const;
+
 /** `id=`, which every Element takes without listing it. */
 const ID_PROP: PropSpec = { kind: "string" };
 
@@ -14,9 +27,9 @@ export type CheckOptions = {
 
 /**
  * Checks a parsed document against the ELEMENTS schemas. Generic: per-Element-type rules belong in ELEMENTS; the
- * only types named here are those of the top level: Screens, and the shared Sidebar before them.
+ * only types named here are those of the top level: Screens, and the shared Sidebar and TabBar before them.
  * Mutates the AST into what Backends read: coerced prop values, defaults, inferred props (ELEMENTS `infer`), and
- * the shared Sidebar moved from `screens` to `sidebar`.
+ * the shared Sidebar and TabBar moved from `screens` to `sidebar` and `tabBar`.
  */
 export function validate(document: Document, options: CheckOptions = {}): CheckError[] {
   const errors: CheckError[] = [];
@@ -28,9 +41,13 @@ export function validate(document: Document, options: CheckOptions = {}): CheckE
   let current: Node;
   const err = (node: Node, message: string) => errors.push({ line: node.line, type: node.type, message });
 
-  // The first top-level Sidebar is shared when no Screen comes before it.
-  const top = document.screens.findIndex((node) => node.type === "Sidebar" || node.type === "Screen");
-  if (document.screens[top]?.type === "Sidebar") [document.sidebar] = document.screens.splice(top, 1);
+  // The first top-level Sidebar and the first TabBar are shared when no Screen comes before them.
+  const firstScreen = document.screens.findIndex((node) => node.type === "Screen");
+  for (const node of document.screens.slice(0, firstScreen < 0 ? undefined : firstScreen)) {
+    const shared = SHARED[node.type as keyof typeof SHARED];
+    if (shared && !document[shared.key]) document[shared.key] = node;
+  }
+  document.screens = document.screens.filter((node) => node !== document.sidebar && node !== document.tabBar);
   for (const link of document.sidebar?.children ?? [])
     if (link.props.active === true) err(link, "takes no active in a shared Sidebar (each Screen marks the Link whose to= is that Screen)");
 
@@ -40,12 +57,13 @@ export function validate(document: Document, options: CheckOptions = {}): CheckE
     const spec = ELEMENTS[node.type];
     if (!spec) err(node, `unknown Element type "${node.type}"${didYouMean(node.type, Object.keys(ELEMENTS))}`);
     else {
-      if (!parent && node.type === "Sidebar" && node !== document.sidebar) {
-        if (document.sidebar) err(node, `only one Sidebar per file can be shared (line ${document.sidebar.line} is shared too)`);
-        else err(node, "must come before the first Screen to be shared (or go first inside a Screen)");
-      } else if (!parent && node.type !== "Screen" && node !== document.sidebar)
-        err(node, "must be inside a Screen (only Screens go at the top level)");
+      const shared = SHARED[node.type as keyof typeof SHARED];
+      if (!parent && shared && node !== document[shared.key]) {
+        const first = document[shared.key];
+        err(node, first ? `${shared.twice} (line ${first.line} is shared too)` : shared.late);
+      } else if (!parent && node.type !== "Screen" && !shared) err(node, "must be inside a Screen (only Screens go at the top level)");
       if (parent && node.type === "Screen") err(node, "must be at the top level, not inside another Element");
+      if (parent && node.type === "TabBar") err(node, "must be at the top level, before the first Screen (it shows on every Screen)");
       const allowed = parent && !inSlot ? ELEMENTS[parent.type]?.children : "any";
       if (!allowed) err(node, `cannot go inside ${parent!.type} (${parent!.type} takes no children)`);
       else if (allowed !== "any" && !allowed.includes(node.type))
@@ -66,7 +84,7 @@ export function validate(document: Document, options: CheckOptions = {}): CheckE
       for (const [key, prop] of Object.entries(spec.props))
         if (prop.kind === "ref" && typeof node.props[key] === "string") refs.push({ node, screen: current, key, to: prop.to });
       spec.infer?.(node, parent);
-      spec.check?.(node, (message, line = node.line) => errors.push({ line, type: node.type, message }), parent);
+      spec.check?.(node, (message, line = node.line, type = node.type) => errors.push({ line, type, message }), parent);
       host?.checkChild?.(node, (message) => err(node, message), parent!);
     }
 
@@ -88,7 +106,7 @@ export function validate(document: Document, options: CheckOptions = {}): CheckE
       if (!first && firstByDefault && node.children[0]) node.children[0].props[flag] = true;
     }
   };
-  for (const s of document.sidebar ? [document.sidebar, ...document.screens] : document.screens) {
+  for (const s of [document.sidebar, document.tabBar, ...document.screens].filter((node) => node !== undefined)) {
     current = s;
     walk(s);
   }

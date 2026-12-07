@@ -1,6 +1,6 @@
 import type { Node } from "@skizo/core";
-import { chartColor, chartHasLegend, customProps, hasBehavior, lines, screenParts, statHint, type ChartType } from "../backend";
-import { CLASSES, cx, flexClasses, gridClasses, spanClasses } from "../classes";
+import { backButton, chartColor, chartHasLegend, customProps, hasBehavior, lines, screenParts, statHint, type ChartType } from "../backend";
+import { CLASSES, cx, flexClasses, floatingClasses, gridClasses, spanClasses } from "../classes";
 import { chartRows, initials, listItems, lorem, tableRows } from "../placeholder";
 import { iconSvg } from "../icons";
 import type { Script } from "./script";
@@ -14,6 +14,10 @@ export type Ctx = {
   script(name: Script): void;
   /** The Sidebar shared by every Screen without its own (Document.sidebar). */
   sidebar?: Node;
+  /** The TabBar every Screen that is not plain shows (Document.tabBar). */
+  tabBar?: Node;
+  /** The Screen the Element is on. */
+  screen: Node;
 };
 export type Emit = (node: Node, ctx: Ctx) => string;
 
@@ -33,11 +37,22 @@ export const fieldId = (node: Node) => `field-${node.line}`;
 /** Where `to=` goes in the Preview: the hash names the Screen to show (SCRIPTS.to). */
 const screenHref = (id: string) => `#${encodeURIComponent(id)}`;
 
-/** The shared Sidebar as one Screen shows it: a copy whose Link to that Screen is active, so the shared node stays as written. */
-const activeFor = (sidebar: Node, id: string): Node => ({
-  ...sidebar,
-  children: sidebar.children.map((link) => (link.props.to === id ? { ...link, props: { ...link.props, active: true } } : link)),
+/**
+ * A shared Sidebar or the TabBar as one Screen shows it: a copy whose Link to that Screen is active, so the shared
+ * node stays as written.
+ */
+const activeFor = (nav: Node, id: string): Node => ({
+  ...nav,
+  children: nav.children.map((link) => (link.props.to === id ? { ...link, props: { ...link.props, active: true } } : link)),
 });
+
+/** A Link of a Sidebar or the TabBar: an anchor to its Screen, current when active. Without to= it goes nowhere yet: no href. */
+function link(node: Node, ctx: Ctx, classes: string, iconClasses: string) {
+  const { icon, to, active } = node.props as { icon?: string; to?: string; active?: true };
+  if (to !== undefined) ctx.script("to");
+  const a = attrs({ href: to === undefined ? undefined : screenHref(to), "aria-current": active && "page" });
+  return `<a${a} class="${classes}">${icon === undefined ? "" : iconSvg(icon, iconClasses)}${esc(node.label!)}</a>`;
+}
 
 /** A form control under its Label, with error text below. */
 const field = (node: Node, control: string, error?: unknown) =>
@@ -63,24 +78,29 @@ export const EMITTERS: Record<string, Emit> = {
   /**
    * With a Sidebar: a page shell, the sidebar column beside the main area. On phones the column hides and the Sidebar
    * toggle before the title opens it in a left Sheet, through the Dialog and Sheet machinery (SCRIPTS.dialog).
+   * With a TabBar: the bar's slot ends the main area, and the TabBar replaces the Sidebar toggle on phones.
    */
   Screen: (node, ctx) => {
     const c = CLASSES.Screen;
     const id = node.props.id as string;
     const subtitle = node.props.subtitle as string | undefined;
     const actions = node.slots?.actions;
-    const { sidebar, isShared, body } = screenParts(node, ctx.sidebar);
+    const { sidebar, isShared, tabBar, body } = screenParts(node, ctx);
     const title = `<h1 class="${c.title}">${esc(node.label!)}</h1>`;
     const b = CLASSES.Button;
     // The Sheet takes the Screen's id: ids are unique in the file, so no Dialog or Sheet can have it.
     const sidebarToggle = `<button type="button" data-opens="${esc(id)}" aria-haspopup="dialog" class="${cx(b.base, b.variant.ghost, b.iconSize.md, c.sidebarToggle)}">${iconSvg("menu")}<span class="${b.hiddenLabel}">Menu</span></button>`;
+    const back = backButton(node);
+    const lead = lines(sidebar && !tabBar && sidebarToggle, back && button(back, ctx));
+    const t = CLASSES.TabBar;
     const main = lines(
       `<header class="${cx(c.header, actions && c.headerWithActions)}">`,
-      sidebar ? div(c.titleRow, lines(sidebarToggle, title)) : title,
+      lead ? div(c.titleRow, lines(lead, title)) : title,
       subtitle !== undefined && `<p class="${c.subtitle}">${esc(subtitle)}</p>`,
       actions && div(c.actions, ctx.render(actions)),
       `</header>`,
       div(c.body, ctx.render(body)),
+      tabBar && div(cx(t.slot, sidebar && t.withSidebar), ctx.render([activeFor(tabBar, id)])),
     );
     if (!sidebar) return lines(`<section data-screen="${esc(id)}" class="${c.root}">`, main, `</section>`);
     const shown = isShared ? activeFor(sidebar, id) : sidebar;
@@ -89,19 +109,18 @@ export const EMITTERS: Record<string, Emit> = {
       `<section data-screen="${esc(id)}" class="${c.shell}">`,
       lines(`<aside class="${CLASSES.Sidebar.root}">`, ctx.render([shown]), "</aside>"),
       div(c.main, main),
-      ctx.render([sheet]),
+      !tabBar && ctx.render([sheet]),
       `</section>`,
     );
   },
   /** The Sidebar's nav: the Screen puts it in its column and in the Sheet of its Sidebar toggle. */
   Sidebar: (node, ctx) => lines(`<nav class="${CLASSES.Sidebar.nav}">`, ctx.render(node.children), "</nav>"),
-  /** A Link without to= goes nowhere yet: no href. */
-  Link: (node, ctx) => {
-    const { icon, to, active } = node.props as { icon?: string; to?: string; active?: true };
-    if (to !== undefined) ctx.script("to");
-    const a = attrs({ href: to === undefined ? undefined : screenHref(to), "aria-current": active && "page" });
-    return `<a${a} class="${CLASSES.Link.root}">${icon === undefined ? "" : iconSvg(icon, CLASSES.Link.icon)}${esc(node.label!)}</a>`;
+  /** Renders its Links too, in the bar's look. */
+  TabBar: (node, ctx) => {
+    const c = CLASSES.TabBar;
+    return lines(`<nav class="${c.nav}">`, ...node.children.map((child) => link(child, ctx, c.link, c.icon)), "</nav>");
   },
+  Link: (node, ctx) => link(node, ctx, CLASSES.Link.root, CLASSES.Link.icon),
   Heading: (node) => {
     const level = node.props.level as keyof typeof CLASSES.Heading;
     return `<h${level} class="${CLASSES.Heading[level]}">${esc(node.label!)}</h${level}>`;
@@ -226,7 +245,12 @@ export const EMITTERS: Record<string, Emit> = {
     return figure(lines(cartesian(type, rows, cols.length - 1), labels, legend));
   },
   Dialog: (node, ctx) => dialog(node, ctx, CLASSES.Dialog, CLASSES.Dialog.content),
-  Sheet: (node, ctx) => dialog(node, ctx, CLASSES.Sheet, cx(CLASSES.Sheet.content, CLASSES.Sheet[node.props.side as keyof typeof CLASSES.Sheet])),
+  Sheet: (node, ctx) => {
+    const c = CLASSES.Sheet;
+    const side = node.props.side as "right" | "left" | "bottom";
+    const bottom = side === "bottom";
+    return dialog(node, ctx, c, cx(c.content, c[side], bottom && c.bottomCap), cx(c.body, bottom && c.bottomBody));
+  },
   /** Renders its Tabs too: triggers and panels pair up by position. */
   Tabs: (node, ctx) => {
     const c = CLASSES.Tabs;
@@ -344,7 +368,7 @@ export const EMITTERS: Record<string, Emit> = {
  * Dialog and Sheet: a backdrop and a panel, hidden until a Button's opens= shows them, or shown on load with `open`.
  * The close button, the backdrop and footer Buttons without Behavior carry data-dialog-close (SCRIPTS.dialog).
  */
-function dialog(node: Node, ctx: Ctx, c: typeof CLASSES.Dialog | typeof CLASSES.Sheet, panel: string) {
+function dialog(node: Node, ctx: Ctx, c: typeof CLASSES.Dialog | typeof CLASSES.Sheet, panel: string, body: string = c.body) {
   ctx.script("dialog");
   const b = CLASSES.Button;
   const desc = node.props.desc as string | undefined;
@@ -360,7 +384,7 @@ function dialog(node: Node, ctx: Ctx, c: typeof CLASSES.Dialog | typeof CLASSES.
       c.header,
       lines(`<h2 id="${title}" class="${c.title}">${esc(node.label!)}</h2>`, desc !== undefined && `<p class="${c.desc}">${esc(desc)}</p>`),
     ),
-    node.children.length > 0 && div(c.body, ctx.render(node.children)),
+    node.children.length > 0 && div(body, ctx.render(node.children)),
     footer && div(c.footer, lines(...footer)),
     `<button type="button" data-dialog-close class="${cx(b.base, b.variant.ghost, b.iconSize.sm, c.close)}">${iconSvg("x")}<span class="${b.hiddenLabel}">Close</span></button>`,
     "</div>",
@@ -377,7 +401,8 @@ function button(node: Node, ctx: Ctx, trigger = "") {
   const glyph = loading ? iconSvg("loader-circle", cx("size-4", c.spinner)) : icon !== undefined ? iconSvg(icon) : "";
   const label = iconOnly ? `<span class="${c.hiddenLabel}">${esc(node.label!)}</span>` : esc(node.label!);
   const disabled = node.props.disabled === true || loading;
-  const classes = cx(c.base, c.variant[variant], (iconOnly ? c.iconSize : c.size)[size]);
+  const floating = node.props.floating === true && floatingClasses(ctx.screen, ctx);
+  const classes = cx(c.base, c.variant[variant], (iconOnly ? c.iconSize : c.size)[size], floating);
   // Disabled wins over to=: a link cannot be disabled, so it renders as a disabled button.
   const to = disabled ? undefined : (node.props.to as string | undefined);
   if (to !== undefined) {

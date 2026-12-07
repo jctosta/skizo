@@ -1,6 +1,6 @@
 import { pascalCase, slugify, type Node } from "@skizo/core";
-import { chartColor, chartHasLegend, customProps, hasBehavior, lines, screenParts, statHint, type ChartType } from "../backend";
-import { CLASSES, cx, flexClasses, gridClasses, spanClasses } from "../classes";
+import { backButton, chartColor, chartHasLegend, customProps, hasBehavior, lines, screenParts, statHint, type ChartType } from "../backend";
+import { CLASSES, cx, flexClasses, floatingClasses, gridClasses, spanClasses } from "../classes";
 import { iconComponent } from "../icons";
 import { chartRows, initials, listItems, lorem, tableRows } from "../placeholder";
 
@@ -27,6 +27,10 @@ export type Ctx = {
   declare(code: string): void;
   /** The Sidebar shared by every Screen without its own (Document.sidebar), exported once as AppSidebar. */
   sidebar?: Node;
+  /** The TabBar every Screen that is not plain shows (Document.tabBar), exported once as AppTabBar. */
+  tabBar?: Node;
+  /** The node the file renders: the Screen the Element is on, or the shared Sidebar or TabBar. */
+  screen: Node;
   /** Names the file would otherwise declare twice. A Custom with one of them imports under an alias: CustomLabel. */
   clashes: ReadonlySet<string>;
 };
@@ -141,7 +145,10 @@ function dialog(node: Node, ctx: Ctx, { trigger, body }: { trigger?: string; bod
   const id = node.props.id as string | undefined;
   const desc = node.props.desc as string | undefined;
   // side=right is shadcn's default; a Dialog has no side.
-  const side = jsxAttrs({ side: node.props.side === "right" ? undefined : node.props.side });
+  const side = jsxAttrs({
+    side: node.props.side === "right" ? undefined : node.props.side,
+    className: node.props.side === "bottom" && CLASSES.Sheet.bottomCap,
+  });
   let state = jsxAttrs({ defaultOpen: node.props.open === true });
   if (id !== undefined) {
     const [value, set] = openState(id);
@@ -173,7 +180,7 @@ function dialog(node: Node, ctx: Ctx, { trigger, body }: { trigger?: string; bod
             ),
             `</${kind}Header>`,
           ),
-          children && wrap(`<div className="${CLASSES[kind].body}">`, children, "</div>"),
+          children && wrap(`<div className="${cx(CLASSES[kind].body, node.props.side === "bottom" && CLASSES.Sheet.bottomBody)}">`, children, "</div>"),
           footer && wrap(`<${ui("Footer")}>`, lines(...footer), `</${kind}Footer>`),
         ),
         `</${kind}Content>`,
@@ -207,17 +214,21 @@ export const EMITTERS: Record<string, Emit> = {
   /**
    * With a Sidebar: a page shell, the sidebar column beside <main>. On phones the column hides and a SheetTrigger
    * before the title opens the Sidebar in a left Sheet. The shared Sidebar is <AppSidebar> (app-sidebar.tsx) in both.
+   * With a TabBar: <AppTabBar> (app-tab-bar.tsx) in its slot ends <main>, and it replaces the SheetTrigger on phones.
    */
   Screen: (node, ctx) => {
     const c = CLASSES.Screen;
     const subtitle = node.props.subtitle as string | undefined;
     const actions = node.slots?.actions;
-    const { sidebar, isShared, body } = screenParts(node, ctx.sidebar);
+    const { sidebar, isShared, tabBar, body } = screenParts(node, ctx);
     if (isShared) ctx.use("./app-sidebar", "AppSidebar");
+    if (tabBar) ctx.use("./app-tab-bar", "AppTabBar");
     const nav = sidebar && (isShared ? `<AppSidebar${jsxAttrs({ current: node.props.id })} />` : ctx.render([sidebar]));
     const title = `<h1 className="${c.title}">${text(node.label!)}</h1>`;
+    const back = backButton(node);
+    const lead = lines(nav && !tabBar && sidebarSheet(ctx, nav), back && ctx.render([back]));
     const header = lines(
-      nav ? wrap(`<div className="${c.titleRow}">`, lines(sidebarSheet(ctx, nav), title), "</div>") : title,
+      lead ? wrap(`<div className="${c.titleRow}">`, lines(lead, title), "</div>") : title,
       subtitle !== undefined && `<p className="${c.subtitle}">${text(subtitle)}</p>`,
       actions && wrap(`<div className="${c.actions}">`, ctx.render(actions), "</div>"),
     );
@@ -226,6 +237,7 @@ export const EMITTERS: Record<string, Emit> = {
       lines(
         wrap(`<header className="${cx(c.header, actions && c.headerWithActions)}">`, header, "</header>"),
         wrap(`<div className="${c.body}">`, ctx.render(body), "</div>"),
+        tabBar && wrap(`<div className="${cx(CLASSES.TabBar.slot, nav && CLASSES.TabBar.withSidebar)}">`, `<AppTabBar${jsxAttrs({ current: node.props.id })} />`, "</div>"),
       ),
       "</main>",
     );
@@ -235,6 +247,17 @@ export const EMITTERS: Record<string, Emit> = {
   },
   /** The Sidebar's nav: the Screen puts it in its column and in the Sheet of its Sidebar toggle. */
   Sidebar: (node, ctx) => wrap(`<nav className="${CLASSES.Sidebar.nav}">`, ctx.render(node.children), "</nav>"),
+  /** AppTabBar's nav, its Links in the bar's look: the current one is the Link whose to= is the `current` prop. */
+  TabBar: (node, ctx) => {
+    const c = CLASSES.TabBar;
+    // check gives every TabBar Link to= and icon=.
+    const links = node.children.map((link) => {
+      const to = link.props.to as string;
+      const current = { expr: `current === ${JSON.stringify(to)} ? "page" : undefined` };
+      return screenLink(ctx, to, { "aria-current": current, className: c.link }, lines(icon(ctx, link.props.icon as string, c.icon), text(link.label!)));
+    });
+    return wrap(`<nav className="${c.nav}">`, lines(...links), "</nav>");
+  },
   /** In the shared Sidebar (AppSidebar) the active Link is the one whose to= is the `current` prop. */
   Link: (node, ctx) => {
     const { to, active } = node.props as { to?: string; active?: true };
@@ -471,7 +494,8 @@ export const EMITTERS: Record<string, Emit> = {
     // Disabled wins over to=: a link cannot be disabled, so it renders as a disabled Button.
     const to = disabled ? undefined : (node.props.to as string | undefined);
     const opens = node.props.opens === undefined ? "" : ` onClick={() => ${openState(node.props.opens as string)[1]}(true)}`;
-    const tag = `<Button${jsxAttrs({ variant: variant !== "default" && variant, size: shadcnSize, disabled, asChild: to !== undefined })}${opens}>`;
+    const className = node.props.floating === true && floatingClasses(ctx.screen, ctx);
+    const tag = `<Button${jsxAttrs({ variant: variant !== "default" && variant, size: shadcnSize, disabled, asChild: to !== undefined, className })}${opens}>`;
     ctx.use("@/components/ui/button", "Button");
     const glyph = loading ? icon(ctx, "loader-circle", c.spinner) : node.props.icon !== undefined && icon(ctx, node.props.icon as string);
     const label = iconOnly ? `<span className="${c.hiddenLabel}">${text(node.label!)}</span>` : text(node.label!);

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes</title>
+<style>/* preview.css */</style>
+</head>
+<body>
+<div class="flex h-screen flex-col bg-muted">
+<div role="toolbar" aria-label="Viewport" class="flex shrink-0 justify-center gap-1 border-b bg-background p-2">
+<button type="button" value="desktop" data-width="1280" aria-pressed="false" title="1280 px" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground h-8 gap-1 px-2.5 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">Desktop</button>
+<button type="button" value="tablet" data-width="768" aria-pressed="false" title="768 px" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground h-8 gap-1 px-2.5 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">Tablet</button>
+<button type="button" value="phone" data-width="390" aria-pressed="true" title="390 px" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground h-8 gap-1 px-2.5 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">Phone</button>
+</div>
+<div class="flex min-h-0 flex-1 justify-center overflow-hidden">
+<iframe title="Notes" class="shrink-0 origin-top bg-background"></iframe>
+</div>
+</div>
+<template id="sketch">
+<section data-screen="notes" class="flex min-h-screen">
+<aside class="hidden w-64 shrink-0 flex-col border-r bg-muted/50 p-2 md:flex">
+<nav class="flex flex-col gap-1">
+<a href="#notes" aria-current="page" class="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M16 2v20"/></svg>Notes</a>
+<a href="#settings" class="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>Settings</a>
+</nav>
+</aside>
+<div class="min-w-0 flex-1 p-4 md:p-6">
+<header class="mb-6 grid gap-1">
+<h1 class="text-2xl font-semibold tracking-tight">Notes</h1>
+</header>
+<div class="flex flex-col gap-4">
+<div class="flex flex-col gap-6 overflow-hidden rounded-xl bg-card py-6 text-sm text-card-foreground shadow-xs ring-1 ring-foreground/10">
+<div class="grid auto-rows-min items-start gap-1 px-6">
+<div class="text-base leading-normal font-medium">Groceries</div>
+</div>
+<div class="flex flex-col gap-3 px-6">
+<a href="#settings" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/80 h-9 gap-1.5 px-2.5 fixed right-4 z-40 shadow-lg bottom-20 md:bottom-4"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add</a>
+</div>
+</div>
+</div>
+<div class="h-16 shrink-0 md:hidden">
+<nav class="fixed inset-x-0 bottom-0 z-40 flex h-16 border-t bg-background">
+<a href="#notes" aria-current="page" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M16 2v20"/></svg>Notes</a>
+<a href="#settings" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>Settings</a>
+</nav>
+</div>
+</div>
+</section>
+<section hidden data-screen="settings" class="flex min-h-screen">
+<aside class="hidden w-64 shrink-0 flex-col border-r bg-muted/50 p-2 md:flex">
+<nav class="flex flex-col gap-1">
+<a href="#notes" class="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M16 2v20"/></svg>Notes</a>
+<a href="#settings" aria-current="page" class="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>Settings</a>
+</nav>
+</aside>
+<div class="min-w-0 flex-1 p-4 md:p-6">
+<header class="mb-6 grid gap-1">
+<h1 class="text-2xl font-semibold tracking-tight">Settings</h1>
+</header>
+<div class="flex flex-col gap-4">
+<p class="text-sm">Nothing to set yet</p>
+</div>
+<div class="h-16 shrink-0 md:hidden">
+<nav class="fixed inset-x-0 bottom-0 z-40 flex h-16 border-t bg-background">
+<a href="#notes" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M16 2v20"/></svg>Notes</a>
+<a href="#settings" aria-current="page" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>Settings</a>
+</nav>
+</div>
+</div>
+</section>
+<section hidden data-screen="welcome" class="min-h-screen p-4 md:p-6">
+<header class="mb-6 grid gap-1">
+<h1 class="text-2xl font-semibold tracking-tight">Welcome</h1>
+</header>
+<div class="flex flex-col gap-4">
+<a href="#notes" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/80 h-9 gap-1.5 px-2.5 fixed right-4 z-40 shadow-lg bottom-4"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Start</a>
+</div>
+</section>
+<script>
+// Screens (to=): one shows at a time. A to= is a link to #<screen id>; the hash picks the Screen,
+// so the back button works and a preview --watch reload stays on it. No hash: the first Screen.
+const showScreen = () => {
+  const screens = [...document.querySelectorAll("[data-screen]")];
+  const id = decodeURIComponent(location.hash.slice(1));
+  const shown = screens.find((s) => s.dataset.screen === id) || screens[0];
+  for (const s of screens) s.hidden = s !== shown;
+};
+// A Screen shows as it loads, like a remounted page: Dialogs and Sheets opened since close, those flagged open show again.
+const dialogs = [...document.querySelectorAll("[data-dialog]")].map((o) => [o, o.hidden]);
+addEventListener("hashchange", () => {
+  for (const [o, hidden] of dialogs) o.hidden = hidden;
+  showScreen();
+  scrollTo(0, 0);
+});
+showScreen();
+</script>
+</template>
+<script>
+// Viewport toolbar: the frame is as wide as the pressed button says, so the breakpoint classes respond as on a device.
+// A narrower window scales the frame down to fit, like a browser's device mode.
+// history.state keeps the picked width and this page's hash keeps the shown Screen, so a reload keeps both.
+// The picked width is saved with the width the page was written at (--viewport): a page written at another one opens at it.
+const frame = document.querySelector("iframe");
+const buttons = [...document.querySelectorAll("button[data-width]")];
+const written = buttons.find((b) => b.ariaPressed === "true");
+let width;
+const fit = () => {
+  const stage = frame.parentElement;
+  const scale = Math.min(1, stage.clientWidth / width);
+  frame.style.width = width + "px";
+  frame.style.height = stage.clientHeight / scale + "px";
+  frame.style.scale = String(scale);
+};
+const pick = (button) => {
+  for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
+  width = Number(button.dataset.width);
+  history.replaceState({ viewport: button.value, written: written.value }, "");
+  fit();
+};
+for (const b of buttons) b.addEventListener("click", () => pick(b));
+addEventListener("resize", fit);
+const saved = history.state?.written === written.value && buttons.find((b) => b.value === history.state.viewport);
+pick(saved || written);
+// The base keeps the sketch's #screen links inside the frame. The frame starts on this page's hash and copies its own back.
+frame.addEventListener("load", () => {
+  const sketch = frame.contentWindow;
+  sketch.addEventListener("hashchange", () => history.replaceState(history.state, "", location.href.split("#")[0] + sketch.location.hash));
+});
+frame.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="about:srcdoc">' +
+  '<script>history.replaceState(null, "", parent.location.hash)<\/script>' +
+  "<style>" + document.querySelector("style").textContent + "</style></head><body>" +
+  document.getElementById("sketch").innerHTML;
+</script>
+</body>
+</html>

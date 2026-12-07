@@ -99,6 +99,15 @@ test("the Preview toolbar marks the --viewport width as active, Desktop by defau
   expect({ byDefault, phone }).toEqual({ byDefault: ["Desktop"], phone: ["Phone"] });
 });
 
+test("a file with a TabBar opens at phone width unless --viewport says otherwise", async () => {
+  const cwd = withFiles({ "app.skz": `TabBar\n  Link "Home" icon=house to=home\n  Link "Search" icon=search to=home\n\nScreen "Home" id=home\n  "Hi"\n` });
+  await runCli(["preview", "app.skz"], cwd);
+  const byDefault = activeWidths(readFileSync(join(cwd, "app.html"), "utf8"));
+  await runCli(["preview", "app.skz", "--viewport", "desktop"], cwd);
+  const desktop = activeWidths(readFileSync(join(cwd, "app.html"), "utf8"));
+  expect({ byDefault, desktop }).toEqual({ byDefault: ["Phone"], desktop: ["Desktop"] });
+});
+
 test("an unknown --viewport gets a nearest-match hint and writes nothing", async () => {
   const cwd = withFiles({ "orders.skz": VALID });
   const { code, stderr } = await runCli(["preview", "orders.skz", "--viewport", "phon"], cwd);

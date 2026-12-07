@@ -1,0 +1,10 @@
+// The export writes the TabBar as app-tab-bar.tsx, so no Screen may take its id, written or derived.
+TabBar
+  Link "Home" icon=house to=home
+  Link "Search" icon=search to=home
+
+Screen "Home" id=home
+  "Good morning"
+
+Screen "App tab bar"
+  "This Label slugs to app-tab-bar."

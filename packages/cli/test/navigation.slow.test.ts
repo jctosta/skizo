@@ -86,3 +86,17 @@ Screen "Dashboard"
   await expect.poll(() => shownTitle(sketch)).toEqual(["Orders"]);
   expect(await sketch.getByRole("dialog", { name: "New order" }).isVisible()).toBe(false);
 });
+
+test("back= draws a Back Button before the title that shows that Screen", async () => {
+  const { sketch } = await openPreview(browser, `Screen "Orders"\n  Button "Open order" to=order\n\nScreen "Order" back=orders\n  "Details"\n`);
+  await sketch.getByRole("link", { name: "Open order" }).click();
+  await expect.poll(() => shownTitle(sketch)).toEqual(["Order"]);
+  const back = sketch.getByRole("link", { name: "Back" }).filter({ visible: true });
+  const beforeTitle = await back.evaluate((el) => {
+    const title = el.closest("header")!.querySelector("h1")!;
+    return Boolean(el.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  await back.click();
+  await expect.poll(() => shownTitle(sketch)).toEqual(["Orders"]);
+  expect(beforeTitle).toBe(true);
+});

@@ -5,3 +5,4 @@ dist/
 packages/cli/assets/
 # written by the export type-check slow test
 packages/cli/test/shadcn-app/src/screens/
+examples/try.*

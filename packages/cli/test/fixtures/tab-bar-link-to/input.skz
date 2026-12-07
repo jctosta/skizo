@@ -1,0 +1,7 @@
+// Each TabBar Link needs to=: the bar marks the Link whose to= is the current Screen.
+TabBar
+  Link "Home" icon=house to=home
+  Link "Search" icon=search
+
+Screen "Home" id=home
+  "Good morning"

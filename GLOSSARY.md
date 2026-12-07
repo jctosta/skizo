@@ -15,7 +15,7 @@ A Dialog, Sheet or Menu: content hidden until opened, then shown above its Scree
 _Avoid_: Modal, popup, popover
 
 **Behavior**:
-A click effect the author declares on an Element: `opens=` shows an Overlay, `to=` goes to another Screen. Built-in interactions such as switching Tabs, opening a Menu or closing an Overlay are not Behavior.
+A click effect the author declares on an Element: `opens=` shows an Overlay, `to=` goes to another Screen, and `back=` on a Screen adds a Back button that goes to another Screen. Built-in interactions such as switching Tabs, opening a Menu or closing an Overlay are not Behavior.
 _Avoid_: Interaction, action, event
 
 **Element**:

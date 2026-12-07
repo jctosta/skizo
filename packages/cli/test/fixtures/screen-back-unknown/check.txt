@@ -1,0 +1,2 @@
+input.skz:5  Screen  back=ordrs is an unknown Screen id — did you mean orders? (expected: orders, order, refund)
+input.skz:8  Screen  back=totals is the Card on line 3, not a Screen (expected: orders, order, refund)

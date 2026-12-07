@@ -27,13 +27,19 @@ const TOOLBAR = {
 export function renderPreview(document: Document, viewport: Viewport = "desktop"): string {
   const scripts = new Set<Script>();
   const paths = nodePaths(document);
-  const ctx = (node: Node): Ctx => ({
-    path: paths.get(node)!,
-    render: (nodes) => render(nodes, ctx),
-    script: (name) => scripts.add(name),
-    sidebar: document.sidebar,
-  });
-  const screens = document.screens.map((screen) => render([screen], ctx));
+  /** The Ctx factory for the Elements of `screen`. */
+  const on = (screen: Node) => {
+    const ctx = (node: Node): Ctx => ({
+      path: paths.get(node)!,
+      render: (nodes) => render(nodes, ctx),
+      script: (name) => scripts.add(name),
+      sidebar: document.sidebar,
+      tabBar: document.tabBar,
+      screen,
+    });
+    return ctx;
+  };
+  const screens = document.screens.map((screen) => render([screen], on(screen)));
   // With to= links, only the first Screen shows on load and a link shows another (SCRIPTS.to).
   // Without, nothing could reach a hidden Screen, so they all show.
   const body = screens.map((html, i) => (i > 0 && scripts.has("to") ? html.replace(/^<section/, "<section hidden") : html)).join("\n");
