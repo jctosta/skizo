@@ -39,6 +39,18 @@ export const CLASSES = {
    * Screen puts the `nav` in the `root` column, hidden on phones, and in the left Sheet that the Sidebar toggle opens.
    */
   Sidebar: { root: "hidden w-64 shrink-0 flex-col border-r bg-muted/50 p-2 md:flex", nav: "flex flex-col gap-1" },
+  /**
+   * Plain markup in every Backend: a bar fixed to the bottom of the screen, one equal column per Link, the icon above
+   * the Label. The Screen puts it in `slot`, an in-flow block as high as the bar at the end of its main area, so the
+   * bar never covers the last content. With a Sidebar, `withSidebar` hides the slot from md: (the Sidebar shows there).
+   */
+  TabBar: {
+    slot: "h-16 shrink-0",
+    withSidebar: "md:hidden",
+    nav: "fixed inset-x-0 bottom-0 z-40 flex h-16 border-t bg-background",
+    link: "flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground",
+    icon: "size-5 shrink-0",
+  },
   /** shadcn's SidebarMenuButton look; the active Link carries aria-current="page". */
   Link: {
     root: "flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground",

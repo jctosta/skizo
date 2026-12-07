@@ -27,6 +27,7 @@ The first enum value is the default. `size` and `gap` are always `md|sm|lg`. `ic
 ```
 Screen "Title"      id subtitle plain back           top level; many per file
 Sidebar             children: Link                   first child of Screen, or shared (see below)
+TabBar              children: 2-5 Link, each with icon   shared only (see below)
 Stack / Row         gap align=start|center|end justify=start|between|end
 Grid                cols=2..6 (default 2) gap; children may set span=N
 Separator
@@ -45,7 +46,7 @@ Sheet "Title"       desc open side=right|left|bottom; slot: footer   direct chil
 Menu "Trigger"      icon variant icon-only open (as Button); children: Item "Label" (destructive disabled)
 Button "Label"      variant=default|secondary|outline|ghost|destructive|link
                     size icon icon-only disabled loading opens to
-Link "Label"        icon active to                   only in Sidebar
+Link "Label"        icon active to                   only in Sidebar or TabBar
 Input "Label"       type=text|email|password|number|search placeholder value error disabled
 Textarea "Label"    placeholder value rows
 Select "Label"      options value placeholder open
@@ -59,6 +60,8 @@ Custom "ChatBubble" any props, flags and children    a component of the app; onl
 ```
 
 Write a `Sidebar` at the top level, before the first Screen, to share it with every Screen. A Screen with its own Sidebar shows that one; a `plain` Screen shows none.
+
+For a phone app, write a `TabBar` there too: the bottom navigation of every Screen, and the preview opens at phone width. With a Sidebar as well, phones show the TabBar and larger screens the Sidebar. A `plain` Screen shows no TabBar.
 
 Sketches fit phones and tablets on their own. A Grid shows 1 column on phones and at most 2 on tablets. Rows wrap. Tables scroll sideways. Write one layout, for desktop.
 

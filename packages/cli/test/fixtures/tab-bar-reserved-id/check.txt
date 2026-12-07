@@ -1,0 +1,1 @@
+input.skz:9  Screen  id "app-tab-bar" is reserved for the TabBar (set another id=)

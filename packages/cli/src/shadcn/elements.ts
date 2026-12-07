@@ -27,6 +27,8 @@ export type Ctx = {
   declare(code: string): void;
   /** The Sidebar shared by every Screen without its own (Document.sidebar), exported once as AppSidebar. */
   sidebar?: Node;
+  /** The TabBar every Screen that is not plain shows (Document.tabBar), exported once as AppTabBar. */
+  tabBar?: Node;
   /** Names the file would otherwise declare twice. A Custom with one of them imports under an alias: CustomLabel. */
   clashes: ReadonlySet<string>;
 };
@@ -210,17 +212,19 @@ export const EMITTERS: Record<string, Emit> = {
   /**
    * With a Sidebar: a page shell, the sidebar column beside <main>. On phones the column hides and a SheetTrigger
    * before the title opens the Sidebar in a left Sheet. The shared Sidebar is <AppSidebar> (app-sidebar.tsx) in both.
+   * With a TabBar: <AppTabBar> (app-tab-bar.tsx) in its slot ends <main>, and it replaces the SheetTrigger on phones.
    */
   Screen: (node, ctx) => {
     const c = CLASSES.Screen;
     const subtitle = node.props.subtitle as string | undefined;
     const actions = node.slots?.actions;
-    const { sidebar, isShared, body } = screenParts(node, ctx.sidebar);
+    const { sidebar, isShared, tabBar, body } = screenParts(node, ctx);
     if (isShared) ctx.use("./app-sidebar", "AppSidebar");
+    if (tabBar) ctx.use("./app-tab-bar", "AppTabBar");
     const nav = sidebar && (isShared ? `<AppSidebar${jsxAttrs({ current: node.props.id })} />` : ctx.render([sidebar]));
     const title = `<h1 className="${c.title}">${text(node.label!)}</h1>`;
     const back = backButton(node);
-    const lead = lines(nav && sidebarSheet(ctx, nav), back && ctx.render([back]));
+    const lead = lines(nav && !tabBar && sidebarSheet(ctx, nav), back && ctx.render([back]));
     const header = lines(
       lead ? wrap(`<div className="${c.titleRow}">`, lines(lead, title), "</div>") : title,
       subtitle !== undefined && `<p className="${c.subtitle}">${text(subtitle)}</p>`,
@@ -231,6 +235,7 @@ export const EMITTERS: Record<string, Emit> = {
       lines(
         wrap(`<header className="${cx(c.header, actions && c.headerWithActions)}">`, header, "</header>"),
         wrap(`<div className="${c.body}">`, ctx.render(body), "</div>"),
+        tabBar && wrap(`<div className="${cx(CLASSES.TabBar.slot, nav && CLASSES.TabBar.withSidebar)}">`, `<AppTabBar${jsxAttrs({ current: node.props.id })} />`, "</div>"),
       ),
       "</main>",
     );
@@ -240,6 +245,16 @@ export const EMITTERS: Record<string, Emit> = {
   },
   /** The Sidebar's nav: the Screen puts it in its column and in the Sheet of its Sidebar toggle. */
   Sidebar: (node, ctx) => wrap(`<nav className="${CLASSES.Sidebar.nav}">`, ctx.render(node.children), "</nav>"),
+  /** AppTabBar's nav, its Links in the bar's look: the current one is the Link whose to= is the `current` prop. */
+  TabBar: (node, ctx) => {
+    const c = CLASSES.TabBar;
+    const links = node.children.map((link) => {
+      const to = link.props.to as string | undefined;
+      const current = to === undefined ? undefined : { expr: `current === ${JSON.stringify(to)} ? "page" : undefined` };
+      return screenLink(ctx, to, { "aria-current": current, className: c.link }, lines(icon(ctx, link.props.icon as string, c.icon), text(link.label!)));
+    });
+    return wrap(`<nav className="${c.nav}">`, lines(...links), "</nav>");
+  },
   /** In the shared Sidebar (AppSidebar) the active Link is the one whose to= is the `current` prop. */
   Link: (node, ctx) => {
     const { to, active } = node.props as { to?: string; active?: true };

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox</title>
+<style>/* preview.css */</style>
+</head>
+<body>
+<div class="flex h-screen flex-col bg-muted">
+<div role="toolbar" aria-label="Viewport" class="flex shrink-0 justify-center gap-1 border-b bg-background p-2">
+<button type="button" value="desktop" data-width="1280" aria-pressed="false" title="1280 px" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground h-8 gap-1 px-2.5 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">Desktop</button>
+<button type="button" value="tablet" data-width="768" aria-pressed="false" title="768 px" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground h-8 gap-1 px-2.5 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">Tablet</button>
+<button type="button" value="phone" data-width="390" aria-pressed="true" title="390 px" class="inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground h-8 gap-1 px-2.5 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground">Phone</button>
+</div>
+<div class="flex min-h-0 flex-1 justify-center overflow-hidden">
+<iframe title="Inbox" class="shrink-0 origin-top bg-background"></iframe>
+</div>
+</div>
+<template id="sketch">
+<section data-screen="inbox" class="flex min-h-screen">
+<aside class="hidden w-64 shrink-0 flex-col border-r bg-muted/50 p-2 md:flex">
+<nav class="flex flex-col gap-1">
+<a href="#inbox" aria-current="page" class="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Inbox</a>
+<a href="#archive" class="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>Archive</a>
+</nav>
+</aside>
+<div class="min-w-0 flex-1 p-4 md:p-6">
+<header class="mb-6 grid gap-1">
+<h1 class="text-2xl font-semibold tracking-tight">Inbox</h1>
+</header>
+<div class="flex flex-col gap-4">
+<p class="text-sm">3 new messages</p>
+</div>
+<div class="h-16 shrink-0 md:hidden">
+<nav class="fixed inset-x-0 bottom-0 z-40 flex h-16 border-t bg-background">
+<a href="#inbox" aria-current="page" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Inbox</a>
+<a href="#archive" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>Archive</a>
+</nav>
+</div>
+</div>
+</section>
+<section hidden data-screen="archive" class="flex min-h-screen">
+<aside class="hidden w-64 shrink-0 flex-col border-r bg-muted/50 p-2 md:flex">
+<nav class="flex flex-col gap-1">
+<a href="#inbox" class="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Inbox</a>
+<a href="#archive" aria-current="page" class="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>Archive</a>
+</nav>
+</aside>
+<div class="min-w-0 flex-1 p-4 md:p-6">
+<header class="mb-6 grid gap-1">
+<h1 class="text-2xl font-semibold tracking-tight">Archive</h1>
+</header>
+<div class="flex flex-col gap-4">
+<p class="text-sm">Nothing archived yet</p>
+</div>
+<div class="h-16 shrink-0 md:hidden">
+<nav class="fixed inset-x-0 bottom-0 z-40 flex h-16 border-t bg-background">
+<a href="#inbox" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Inbox</a>
+<a href="#archive" aria-current="page" class="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>Archive</a>
+</nav>
+</div>
+</div>
+</section>
+<script>
+// Screens (to=): one shows at a time. A to= is a link to #<screen id>; the hash picks the Screen,
+// so the back button works and a preview --watch reload stays on it. No hash: the first Screen.
+const showScreen = () => {
+  const screens = [...document.querySelectorAll("[data-screen]")];
+  const id = decodeURIComponent(location.hash.slice(1));
+  const shown = screens.find((s) => s.dataset.screen === id) || screens[0];
+  for (const s of screens) s.hidden = s !== shown;
+};
+// A Screen shows as it loads, like a remounted page: Dialogs and Sheets opened since close, those flagged open show again.
+const dialogs = [...document.querySelectorAll("[data-dialog]")].map((o) => [o, o.hidden]);
+addEventListener("hashchange", () => {
+  for (const [o, hidden] of dialogs) o.hidden = hidden;
+  showScreen();
+  scrollTo(0, 0);
+});
+showScreen();
+</script>
+</template>
+<script>
+// Viewport toolbar: the frame is as wide as the pressed button says, so the breakpoint classes respond as on a device.
+// A narrower window scales the frame down to fit, like a browser's device mode.
+// history.state keeps the picked width and this page's hash keeps the shown Screen, so a reload keeps both.
+// The picked width is saved with the width the page was written at (--viewport): a page written at another one opens at it.
+const frame = document.querySelector("iframe");
+const buttons = [...document.querySelectorAll("button[data-width]")];
+const written = buttons.find((b) => b.ariaPressed === "true");
+let width;
+const fit = () => {
+  const stage = frame.parentElement;
+  const scale = Math.min(1, stage.clientWidth / width);
+  frame.style.width = width + "px";
+  frame.style.height = stage.clientHeight / scale + "px";
+  frame.style.scale = String(scale);
+};
+const pick = (button) => {
+  for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
+  width = Number(button.dataset.width);
+  history.replaceState({ viewport: button.value, written: written.value }, "");
+  fit();
+};
+for (const b of buttons) b.addEventListener("click", () => pick(b));
+addEventListener("resize", fit);
+const saved = history.state?.written === written.value && buttons.find((b) => b.value === history.state.viewport);
+pick(saved || written);
+// The base keeps the sketch's #screen links inside the frame. The frame starts on this page's hash and copies its own back.
+frame.addEventListener("load", () => {
+  const sketch = frame.contentWindow;
+  sketch.addEventListener("hashchange", () => history.replaceState(history.state, "", location.href.split("#")[0] + sketch.location.hash));
+});
+frame.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="about:srcdoc">' +
+  '<script>history.replaceState(null, "", parent.location.hash)<\/script>' +
+  "<style>" + document.querySelector("style").textContent + "</style></head><body>" +
+  document.getElementById("sketch").innerHTML;
+</script>
+</body>
+</html>

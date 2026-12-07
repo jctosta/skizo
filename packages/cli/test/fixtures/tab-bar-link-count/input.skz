@@ -1,0 +1,6 @@
+// A TabBar holds 2 to 5 Links.
+TabBar
+  Link "Home" icon=house to=home
+
+Screen "Home" id=home
+  "Good morning"

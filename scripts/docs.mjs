@@ -145,7 +145,7 @@ function facts(type, spec, about) {
 
 function elementEntry(entry) {
   const id = slug(entry.types[0]);
-  const full = /^(Screen|Sidebar)\b/.test(entry.example);
+  const full = /^(Screen|Sidebar|TabBar)\b/.test(entry.example);
   const source = full ? entry.example : `Screen "${entry.types[0]}"\n${entry.example.replace(/^/gm, "  ")}`;
   const index = frame(source, `element-${id}`, { demo: true, wrapped: !full, height: entry.height });
   const perType = entry.types
@@ -285,7 +285,7 @@ const page = `<!doctype html>
   table.props td:first-child, table.ref td:first-child { white-space: nowrap; }
   .element { max-width: 900px; padding-bottom: 8px; }
   .demo { border: 1px solid #e5e5e5; border-radius: 12px; overflow: hidden; margin: 16px 0; }
-  .demo iframe { display: block; width: 100%; height: 96px; border: 0; background: #fff; transform-origin: 0 0; }
+  .demo iframe { display: block; width: 100%; height: 96px; margin-inline: auto; border: 0; background: #fff; transform-origin: 0 0; }
   .demo pre.code { margin: 0; border-radius: 0; }
   .facts { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 16px 0 4px; font-size: 14px; }
   .facts div { display: flex; gap: 8px; } .facts dt { color: #737373; } .facts dd { margin: 0; }

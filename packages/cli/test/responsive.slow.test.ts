@@ -138,3 +138,52 @@ test("on a phone a Link in the Sidebar Sheet closes it, also the Link of the Scr
   await sheet.getByRole("link", { name: "Orders" }).click();
   expect({ opened, open: await sheet.count() }).toEqual({ opened: 1, open: 0 });
 });
+
+const TAB_BAR = `TabBar
+  Link "Home" icon=house to=home
+  Link "Search" icon=search to=search
+
+Screen "Home" id=home
+  List rows=40
+
+Screen "Search" id=search
+  Input "Search" type=search
+`;
+
+test("at phone width the TabBar shows at the bottom over no content, and a Link shows its Screen marked as current", async () => {
+  const { sketch, external } = await openPreview(browser, TAB_BAR);
+  const bar = sketch.getByRole("navigation").filter({ visible: true });
+  // Scrolled to the end, the last content ends above the bar: the bar covers nothing.
+  const layout = await bar.evaluate((nav) => {
+    scrollTo(0, document.documentElement.scrollHeight);
+    const items = document.querySelectorAll("section:not([hidden]) li");
+    return {
+      width: innerWidth,
+      atBottom: nav.getBoundingClientRect().bottom === innerHeight,
+      clear: items[items.length - 1]!.getBoundingClientRect().bottom <= nav.getBoundingClientRect().top,
+    };
+  });
+  const before = await bar.locator('[aria-current="page"]').allTextContents();
+  await bar.getByRole("link", { name: "Search" }).click();
+  await expect.poll(() => sketch.getByRole("heading", { level: 1 }).filter({ visible: true }).allTextContents()).toEqual(["Search"]);
+  expect({
+    layout,
+    before,
+    after: await sketch.getByRole("navigation").filter({ visible: true }).locator('[aria-current="page"]').allTextContents(),
+    external,
+  }).toEqual({ layout: { width: 390, atBottom: true, clear: true }, before: ["Home"], after: ["Search"], external: [] });
+});
+
+test("with a TabBar and a Sidebar, phones show the TabBar and no Sidebar toggle, and from md: the Sidebar shows and the TabBar hides", async () => {
+  const { page, sketch } = await openPreview(browser, `Sidebar\n  Link "Home" icon=house to=home\n  Link "Search" icon=search to=search\n\n${TAB_BAR}`);
+  const shown = async () => ({
+    navigation: await sketch.getByRole("navigation").filter({ visible: true }).evaluateAll((navs) => navs.map((nav) => nav.parentElement!.tagName)),
+    toggle: await sketch.getByRole("button", { name: "Menu" }).filter({ visible: true }).count(),
+  });
+  const phone = await shown();
+  await page.getByRole("button", { name: "Tablet" }).click();
+  expect({ phone, tablet: await shown() }).toEqual({
+    phone: { navigation: ["DIV"], toggle: 0 },
+    tablet: { navigation: ["ASIDE"], toggle: 0 },
+  });
+});

@@ -43,8 +43,8 @@ const COMMANDS: Record<string, Command> = {
   preview: {
     options: { watch: { type: "boolean" }, viewport: { type: "string" } },
     run(file, flags, io) {
-      const viewport = (flags.viewport as string | undefined) ?? "desktop";
-      if (!Object.hasOwn(VIEWPORTS, viewport)) {
+      const viewport = flags.viewport as string | undefined;
+      if (viewport !== undefined && !Object.hasOwn(VIEWPORTS, viewport)) {
         io.stderr(`skizo preview: ${badFlag("viewport", viewport, Object.keys(VIEWPORTS))}\n`);
         return 2;
       }
@@ -52,7 +52,8 @@ const COMMANDS: Record<string, Command> = {
       const build = () => {
         const document = loadChecked(file, io);
         if (typeof document === "number") return document;
-        const html = renderPreview(document, viewport as Viewport);
+        // A TabBar marks a phone app: it opens at phone width unless --viewport says otherwise.
+        const html = renderPreview(document, (viewport ?? (document.tabBar ? "phone" : "desktop")) as Viewport);
         writeFileSync(resolve(io.cwd, out), html);
         io.stdout(`wrote ${out}\n`);
         return html;
@@ -109,7 +110,7 @@ const USAGE = `Usage: skizo <command>   (alias: skz)
   skizo guide                                          print the Guide to the Skizo language
   skizo check   <file.skz> [--json]                    report every error in a file
   skizo preview <file.skz> [--watch]                   write <file>.html; --watch serves it with live reload
-                [--viewport desktop|tablet|phone]      open it at this width (default desktop)
+                [--viewport desktop|tablet|phone]      open it at this width (default desktop; phone with a TabBar)
   skizo export  <file.skz> --target shadcn [--out dir] write one React file per Screen
                 [--router next|react-router]           write links with the Link of the router
 

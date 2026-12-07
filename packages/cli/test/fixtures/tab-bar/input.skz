@@ -1,0 +1,18 @@
+// A TabBar before the first Screen is the bottom navigation of every Screen and marks a phone app.
+// Each Screen marks the Link whose to= is that Screen; a plain Screen shows no TabBar.
+TabBar
+  Link "Home" icon=house to=home
+  Link "Search" icon=search to=search
+  Link "Profile" icon=user to=profile
+
+Screen "Home" id=home
+  "Good morning"
+
+Screen "Search" id=search
+  Input "Search" type=search placeholder="Find a place"
+
+Screen "Profile" id=profile
+  Button "Sign out" variant=outline to=sign-in
+
+Screen "Sign in" id=sign-in plain
+  Button "Continue" to=home

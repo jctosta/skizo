@@ -135,10 +135,28 @@ export const ELEMENTS: Record<string, ElementSpec> = {
       if (parent?.type === "Screen" && parent.children.indexOf(node) > 0) err("must be the first child of its Screen");
     },
   },
+  /**
+   * The bottom navigation of a phone app: written once at the top level, before the first Screen (validate.ts places
+   * it in Document.tabBar), and shown on every Screen that is not plain.
+   */
+  TabBar: {
+    label: "none",
+    props: {},
+    children: ["Link"],
+    check(node, err) {
+      const n = node.children.length;
+      if (n < 2 || n > 5) err(`holds 2 to 5 Links, not ${n}`);
+    },
+  },
   Link: {
     label: "required",
     props: { icon: { kind: "icon" }, active: { kind: "flag" }, to: { kind: "ref", to: ["Screen"] } },
-    parents: ["Sidebar"],
+    parents: ["Sidebar", "TabBar"],
+    check(node, err, parent) {
+      if (parent?.type !== "TabBar") return;
+      if (node.props.icon === undefined) err("needs icon=... in a TabBar (the bar shows the icon above the Label)");
+      if (node.props.active === true) err("takes no active in a TabBar (each Screen marks the Link whose to= is that Screen)");
+    },
   },
   Heading: { label: "required", props: { level: { kind: "enum", values: ["2", "1", "3", "4"] } } },
   Text: {

@@ -303,8 +303,8 @@ Screen becomes one file with the name of its id. For example, <code>orders.tsx</
 ];
 
 /**
- * The Element reference. `example` is Skizo source: wrapped in a Screen unless it starts with one or with a shared
- * Sidebar (then the Screen header is shown). `about[Type].position` replaces the Position fact from the schema. `height` fixes the demo height in sketch px (before the demo scales to fit), for Overlays that render out of flow.
+ * The Element reference. `example` is Skizo source: wrapped in a Screen unless it starts with one, with a shared
+ * Sidebar or with a TabBar (then the Screen header is shown). `about[Type].position` replaces the Position fact from the schema. `height` fixes the demo height in sketch px (before the demo scales to fit), for Overlays that render out of flow.
  * `about[Type]` holds the Label's meaning and per-prop descriptions.
  */
 export const GROUPS = [
@@ -360,10 +360,37 @@ Screen "Archive" id=archive
           "A Screen with its own Sidebar shows its own Sidebar. Write the Sidebar as the first child of the Screen.",
           "A Screen with the `plain` flag shows no Sidebar.",
           "No Screen can have the id `app-sidebar`. The export uses this name for the file of the shared Sidebar.",
-          "A Link can only be in a Sidebar. For a link in the page, write `Button variant=link to=...`.",
+          "A Link can only be in a Sidebar or a TabBar. For a link in the page, write `Button variant=link to=...`.",
           "On a phone (narrower than 768 px), the Sidebar is hidden. A button with the `menu` icon comes before the Screen title. The button opens the Sidebar as a Sheet from the left. A Link in the Sheet shows its Screen and closes the Sheet.",
         ],
         shadcn: "A `<nav>` with plain `<a>` links, or the `Link` of your router with `--router`. The active link gets `aria-current=\"page\"`. The Screen puts the `<nav>` in an `<aside>` column with `hidden md:flex`. It also puts the `<nav>` in a `Sheet side=\"left\"`, which a `md:hidden` `SheetTrigger` Button opens. A shared Sidebar becomes `app-sidebar.tsx`, which exports `AppSidebar({ current })`, the `<nav>`. Each Screen that shows it renders `<AppSidebar current=\"screen-id\" />` in the column and in the Sheet.",
+      },
+      {
+        types: ["TabBar"],
+        summary: "The bottom navigation of a phone app. Write the TabBar one time, at the top level before the first Screen. Then each Screen shows it at the bottom. The Link with `to=` set to the current Screen shows as active.",
+        example: `TabBar
+  Link "Home" icon=house to=home
+  Link "Search" icon=search to=search
+  Link "Profile" icon=user to=profile
+
+Screen "Home" id=home
+  Text "Click Search in the tab bar."
+
+Screen "Search" id=search
+  Input "Search" type=search placeholder="Find a place"
+
+Screen "Profile" id=profile
+  Text "Ana Souza"`,
+        height: 300,
+        about: { TabBar: { position: "The top level before the first Screen" } },
+        notes: [
+          "A TabBar holds 2 to 5 Links. Each Link must have an `icon=`. Do not write `active` on these Links.",
+          "A file can have one TabBar. A Screen with the `plain` flag shows no TabBar.",
+          "The Preview of a file with a TabBar opens at phone width. Use `--viewport` to open it at a different width.",
+          "With a TabBar and a Sidebar, a phone shows the TabBar and no menu button. A tablet or a desktop shows the Sidebar and no TabBar.",
+          "No Screen can have the id `app-tab-bar`. The export uses this name for the file of the TabBar.",
+        ],
+        shadcn: "A `<nav>` fixed to the bottom of the screen, with plain `<a>` links or the `Link` of your router with `--router`. The active link gets `aria-current=\"page\"`. The TabBar becomes `app-tab-bar.tsx`, which exports `AppTabBar({ current })`. Each Screen that shows it renders `<AppTabBar current=\"screen-id\" />` at the end of its `<main>`, in a block as high as the bar. With a Sidebar, that block has `md:hidden`.",
       },
     ],
   },

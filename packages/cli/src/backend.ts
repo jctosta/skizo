@@ -14,14 +14,17 @@ export function emitterFor<E>(emitters: Record<string, E>, type: string, backend
 }
 
 /**
- * The Sidebar a Screen shows (the page shell's column) and the rest, the Screen's body. The Sidebar is its first
- * child, else `shared` (Document.sidebar) unless the Screen is plain. With `isShared`, the Backend marks the active
- * Link for this Screen itself: the shared node has none.
+ * The Sidebar a Screen shows (the page shell's column), its TabBar and the rest, the Screen's body. The Sidebar is its
+ * first child, else `shared.sidebar` (Document.sidebar) unless the Screen is plain; the TabBar is `shared.tabBar`
+ * unless the Screen is plain. With `isShared`, the Backend marks the active Link for this Screen itself: the shared
+ * node has none. A Screen with a TabBar has no Sidebar toggle: on phones the TabBar is its navigation.
  */
-export function screenParts(screen: Node, shared?: Node) {
+export function screenParts(screen: Node, shared: { sidebar?: Node; tabBar?: Node }) {
   const own = screen.children[0]?.type === "Sidebar" ? screen.children[0] : undefined;
-  const sidebar = own ?? (screen.props.plain === true ? undefined : shared);
-  return { sidebar, isShared: !own && sidebar !== undefined, body: own ? screen.children.slice(1) : screen.children };
+  const plain = screen.props.plain === true;
+  const sidebar = own ?? (plain ? undefined : shared.sidebar);
+  const tabBar = plain ? undefined : shared.tabBar;
+  return { sidebar, isShared: !own && sidebar !== undefined, tabBar, body: own ? screen.children.slice(1) : screen.children };
 }
 
 /** The Button a Screen's back= puts before its title: icon-only, named "Back", going to that Screen. */

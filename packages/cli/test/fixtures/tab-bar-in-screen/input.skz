@@ -1,0 +1,5 @@
+// A TabBar goes only at the top level, before the first Screen.
+Screen "Home" id=home
+  TabBar
+    Link "Home" icon=house to=home
+    Link "Search" icon=search to=home

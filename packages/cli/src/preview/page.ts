@@ -32,6 +32,7 @@ export function renderPreview(document: Document, viewport: Viewport = "desktop"
     render: (nodes) => render(nodes, ctx),
     script: (name) => scripts.add(name),
     sidebar: document.sidebar,
+    tabBar: document.tabBar,
   });
   const screens = document.screens.map((screen) => render([screen], ctx));
   // With to= links, only the first Screen shows on load and a link shows another (SCRIPTS.to).

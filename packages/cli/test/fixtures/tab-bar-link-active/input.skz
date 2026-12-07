@@ -1,0 +1,10 @@
+// TabBar Links take no active: each Screen marks the Link whose to= is that Screen.
+TabBar
+  Link "Home" icon=house to=home active
+  Link "Search" icon=search to=search
+
+Screen "Home" id=home
+  "Good morning"
+
+Screen "Search" id=search
+  "Find a place"
