@@ -187,3 +187,21 @@ test("with a TabBar and a Sidebar, phones show the TabBar and no Sidebar toggle,
     tablet: { navigation: ["ASIDE"], toggle: 0 },
   });
 });
+
+test("at phone width a floating Button sits above the TabBar, at the right, and keeps its Behavior", async () => {
+  const { sketch } = await openPreview(
+    browser,
+    `${TAB_BAR.replace('  List rows=40', '  List rows=40\n  Button "New note" icon=plus icon-only floating opens=new-note\n  Dialog "New note" id=new-note\n    Input "Title"')}`,
+  );
+  const fab = sketch.getByRole("button", { name: "New note" });
+  const layout = await fab.evaluate((button) => {
+    const bar = document.querySelector("section:not([hidden]) nav")!.getBoundingClientRect();
+    const box = button.getBoundingClientRect();
+    return { aboveBar: box.bottom <= bar.top, atRight: innerWidth - box.right === 16 };
+  });
+  await fab.click();
+  expect({ layout, opened: await sketch.getByRole("dialog", { name: "New note" }).isVisible() }).toEqual({
+    layout: { aboveBar: true, atRight: true },
+    opened: true,
+  });
+});

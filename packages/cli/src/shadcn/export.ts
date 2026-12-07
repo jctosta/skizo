@@ -84,6 +84,7 @@ function renderFile(node: Node, { paths, ...shared }: FileOptions) {
   const ctx = (n: Node): Ctx => ({
     ...shared,
     path: paths.get(n)!,
+    screen: node,
     use,
     id,
     hook,

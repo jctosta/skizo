@@ -1,6 +1,6 @@
 import type { Node } from "@skizo/core";
 import { backButton, chartColor, chartHasLegend, customProps, hasBehavior, lines, screenParts, statHint, type ChartType } from "../backend";
-import { CLASSES, cx, flexClasses, gridClasses, spanClasses } from "../classes";
+import { CLASSES, cx, flexClasses, floatingClasses, gridClasses, spanClasses } from "../classes";
 import { chartRows, initials, listItems, lorem, tableRows } from "../placeholder";
 import { iconSvg } from "../icons";
 import type { Script } from "./script";
@@ -16,6 +16,8 @@ export type Ctx = {
   sidebar?: Node;
   /** The TabBar every Screen that is not plain shows (Document.tabBar). */
   tabBar?: Node;
+  /** The Screen the Element is on. */
+  screen: Node;
 };
 export type Emit = (node: Node, ctx: Ctx) => string;
 
@@ -399,7 +401,8 @@ function button(node: Node, ctx: Ctx, trigger = "") {
   const glyph = loading ? iconSvg("loader-circle", cx("size-4", c.spinner)) : icon !== undefined ? iconSvg(icon) : "";
   const label = iconOnly ? `<span class="${c.hiddenLabel}">${esc(node.label!)}</span>` : esc(node.label!);
   const disabled = node.props.disabled === true || loading;
-  const classes = cx(c.base, c.variant[variant], (iconOnly ? c.iconSize : c.size)[size]);
+  const floating = node.props.floating === true && floatingClasses(ctx.screen, ctx);
+  const classes = cx(c.base, c.variant[variant], (iconOnly ? c.iconSize : c.size)[size], floating);
   // Disabled wins over to=: a link cannot be disabled, so it renders as a disabled button.
   const to = disabled ? undefined : (node.props.to as string | undefined);
   if (to !== undefined) {

@@ -45,7 +45,7 @@ Dialog "Title"      desc open; slot: footer          direct child of Screen
 Sheet "Title"       desc open side=right|left|bottom; slot: footer   direct child of Screen
 Menu "Trigger"      icon variant icon-only open (as Button); children: Item "Label" (destructive disabled)
 Button "Label"      variant=default|secondary|outline|ghost|destructive|link
-                    size icon icon-only disabled loading opens to
+                    size icon icon-only disabled loading floating opens to
 Link "Label"        icon active to                   only in Sidebar or TabBar
 Input "Label"       type=text|email|password|number|search placeholder value error disabled
 Textarea "Label"    placeholder value rows
@@ -61,7 +61,7 @@ Custom "ChatBubble" any props, flags and children    a component of the app; onl
 
 Write a `Sidebar` at the top level, before the first Screen, to share it with every Screen. A Screen with its own Sidebar shows that one; a `plain` Screen shows none.
 
-For a phone app, write a `TabBar` there too: the bottom navigation of every Screen, and the preview opens at phone width. With a Sidebar as well, phones show the TabBar and larger screens the Sidebar. A `plain` Screen shows no TabBar.
+For a phone app, write a `TabBar` there too: the bottom navigation of every Screen, and the preview opens at phone width. With a Sidebar as well, phones show the TabBar and larger screens the Sidebar. A `plain` Screen shows no TabBar. A `floating` Button (one per Screen, with an `icon`) stays at the bottom right, above the TabBar.
 
 Sketches fit phones and tablets on their own. A Grid shows 1 column on phones and at most 2 on tablets. Rows wrap. Tables scroll sideways. Write one layout, for desktop.
 

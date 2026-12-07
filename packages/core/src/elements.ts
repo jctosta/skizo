@@ -113,6 +113,11 @@ export const ELEMENTS: Record<string, ElementSpec> = {
     check(node, err) {
       if (node.props.id === undefined && node.label !== undefined) err("cannot derive an id from the Label (add id=name)");
       if (node.props.plain === true && node.children.some((child) => child.type === "Sidebar")) err("has both its own Sidebar and plain (keep one)");
+      // Before the children are walked: raw props, where a written flag is already true.
+      const [first, ...extra] = descendants(node)
+        .filter((child) => child.type === "Button" && child.props.floating === true)
+        .sort((a, b) => a.line - b.line);
+      for (const button of extra) err(`only one Button per Screen can be floating (line ${first!.line} is floating too)`, button.line);
     },
   },
   /**
@@ -266,12 +271,15 @@ export const ELEMENTS: Record<string, ElementSpec> = {
       "icon-only": { kind: "flag" },
       disabled: { kind: "flag" },
       loading: { kind: "flag" },
+      /** Pinned at the bottom right of its Screen, above the TabBar (one per Screen: Screen's check). */
+      floating: { kind: "flag" },
       opens: { kind: "ref", to: ["Dialog", "Sheet"] },
       to: { kind: "ref", to: ["Screen"] },
     },
     check(node, err, parent) {
       iconOnly(node, err, parent);
       if (node.props.opens !== undefined && node.props.to !== undefined) err("has both opens= and to= (keep one)");
+      if (node.props.floating === true && node.props.icon === undefined) err("floating needs icon=... too");
     },
   },
   Input: {
@@ -314,6 +322,10 @@ export const ELEMENTS: Record<string, ElementSpec> = {
     },
   },
 };
+
+/** Every Element under `node`, in its children and its slots, at any depth. */
+const descendants = (node: Node): Node[] =>
+  [...node.children, ...(node.slots?.actions ?? []), ...(node.slots?.footer ?? [])].flatMap((child) => [child, ...descendants(child)]);
 
 /** "Order list" → "order-list". */
 export const slugify = (label: string) =>

@@ -1,6 +1,6 @@
 import { pascalCase, slugify, type Node } from "@skizo/core";
 import { backButton, chartColor, chartHasLegend, customProps, hasBehavior, lines, screenParts, statHint, type ChartType } from "../backend";
-import { CLASSES, cx, flexClasses, gridClasses, spanClasses } from "../classes";
+import { CLASSES, cx, flexClasses, floatingClasses, gridClasses, spanClasses } from "../classes";
 import { iconComponent } from "../icons";
 import { chartRows, initials, listItems, lorem, tableRows } from "../placeholder";
 
@@ -29,6 +29,8 @@ export type Ctx = {
   sidebar?: Node;
   /** The TabBar every Screen that is not plain shows (Document.tabBar), exported once as AppTabBar. */
   tabBar?: Node;
+  /** The node the file renders: the Screen the Element is on, or the shared Sidebar or TabBar. */
+  screen: Node;
   /** Names the file would otherwise declare twice. A Custom with one of them imports under an alias: CustomLabel. */
   clashes: ReadonlySet<string>;
 };
@@ -491,7 +493,8 @@ export const EMITTERS: Record<string, Emit> = {
     // Disabled wins over to=: a link cannot be disabled, so it renders as a disabled Button.
     const to = disabled ? undefined : (node.props.to as string | undefined);
     const opens = node.props.opens === undefined ? "" : ` onClick={() => ${openState(node.props.opens as string)[1]}(true)}`;
-    const tag = `<Button${jsxAttrs({ variant: variant !== "default" && variant, size: shadcnSize, disabled, asChild: to !== undefined })}${opens}>`;
+    const className = node.props.floating === true && floatingClasses(ctx.screen, ctx);
+    const tag = `<Button${jsxAttrs({ variant: variant !== "default" && variant, size: shadcnSize, disabled, asChild: to !== undefined, className })}${opens}>`;
     ctx.use("@/components/ui/button", "Button");
     const glyph = loading ? icon(ctx, "loader-circle", c.spinner) : node.props.icon !== undefined && icon(ctx, node.props.icon as string);
     const label = iconOnly ? `<span className="${c.hiddenLabel}">${text(node.label!)}</span>` : text(node.label!);

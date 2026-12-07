@@ -625,9 +625,14 @@ Row gap=sm align=center
               to: "Shows the Screen with this id. A Button can have opens= or to=, not the two.",
               loading: "Shows a spinner and disables the Button.",
               disabled: "Shows the Button as not available. With to=, the Button has no link.",
+              floating: "Keeps the Button at the bottom right of the Screen, above the content. The Button must have an icon=.",
             },
           },
         },
+        notes: [
+          "A Screen can have one floating Button. When the Screen shows a TabBar, the floating Button is above the TabBar.",
+        ],
+        shadcn: "A `Button` with `variant` and `size`. With `to=`, the Button renders the link with `asChild`. A floating Button gets the classes `fixed right-4 bottom-4 z-40 shadow-lg`, with `bottom-20` above a TabBar.",
       },
       {
         types: ["Input"],

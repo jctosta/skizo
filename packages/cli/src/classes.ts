@@ -1,4 +1,5 @@
 import type { Node } from "@skizo/core";
+import { screenParts } from "./backend";
 
 /** `gap=sm|md|lg`, the same tokens in every Backend. */
 const gap = { sm: "gap-2", md: "gap-4", lg: "gap-6" } as const;
@@ -246,6 +247,16 @@ export const CLASSES = {
     spinner: "animate-spin",
     /** An icon-only Label: hidden, still the accessible name. */
     hiddenLabel: "sr-only",
+    /**
+     * A floating Button, pinned at the bottom right of its Screen above the content (Overlays still cover it), with
+     * one bottom offset: above the TabBar where its Screen shows one, on phones only when a Sidebar takes over from md:.
+     */
+    floating: {
+      root: "fixed right-4 z-40 shadow-lg",
+      bottom: "bottom-4",
+      aboveTabBar: "bottom-20",
+      aboveTabBarOnPhones: "bottom-20 md:bottom-4",
+    },
   },
   /** Shared by the form-control Element types: a Label above its control, error text below. */
   Field: {
@@ -294,6 +305,13 @@ export const CLASSES = {
 
 /** Joins the truthy class strings. */
 export const cx = (...classes: (string | false | undefined)[]) => classes.filter(Boolean).join(" ");
+
+/** A floating Button's classes on `screen`, which shows the `shared` Sidebar and TabBar as screenParts says. */
+export function floatingClasses(screen: Node, shared: { sidebar?: Node; tabBar?: Node }) {
+  const f = CLASSES.Button.floating;
+  const { sidebar, tabBar } = screenParts(screen, shared);
+  return cx(f.root, tabBar ? (sidebar ? f.aboveTabBarOnPhones : f.aboveTabBar) : f.bottom);
+}
 
 /** A checked Stack or Row's classes. */
 export function flexClasses(node: Node) {
