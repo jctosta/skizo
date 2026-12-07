@@ -349,8 +349,9 @@ ${sections.map((s) => `<section class="prose" id="${s.id}"><h2><a href="#${s.id}
     <li>Tabs, Menus and Selects open when you click them.</li>
   </ul>
   <p class="prose">The other tabs above the source show the output of <code>skizo export --target shadcn</code>.</p>
-  <p class="prose">Each Preview opens at desktop width and is smaller to fit this page. To see the sketch at
-  tablet or phone width, click Tablet or Phone in the toolbar of the Preview.</p>
+  <p class="prose">Each Preview opens at desktop width and is smaller to fit this page. A sketch with a TabBar
+  opens at phone width. To see a sketch at a different width, click Desktop, Tablet or Phone in the toolbar of the
+  Preview.</p>
   ${examplesHtml}
 </section>
 </main>

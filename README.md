@@ -23,9 +23,10 @@ Skizo (Esperanto for *sketch*) is an indentation-based language for UI sketches.
 When you ask a coding agent for a UI mockup, it usually writes full React or HTML. That output is long and slow to change, and the agent adds components, state and styles that you did not ask for. Skizo gives the agent a small, fixed vocabulary instead:
 
 - A sketch is short. The Orders example below is 34 lines of Skizo. Its shadcn export is 264 lines of TSX.
-- A Sidebar written one time, before the first Screen, goes on all Screens.
+- A Sidebar or a TabBar written one time, before the first Screen, goes on all Screens.
 - One sketch fits phones, tablets and desktops. You write one layout. On a phone, a Grid shows one column, a Row puts the children that do not fit on a new line, and a Table scrolls horizontally. The Sidebar is hidden, and a menu button opens it from the left. On a tablet, a Grid shows a maximum of two columns. The export writes the same Tailwind classes. Thus your app changes in the same way.
-- There is one way to write each thing. Skizo has 33 Element types, and `skizo check` rejects all other types. For a component that Skizo does not have, write `Custom "Name"`.
+- Skizo also sketches phone apps. A TabBar is the bottom navigation. `back=` puts a Back button on a Screen, a `floating` Button stays at the bottom right, and a Sheet with `side=bottom` comes up from the bottom. The Preview of a file with a TabBar opens at phone width.
+- There is one way to write each thing. Skizo has 34 Element types, and `skizo check` rejects all other types. For a component that Skizo does not have, write `Custom "Name"`.
 - `skizo check` shows all errors in one run, each with a hint. An agent can fix the file in one pass.
 - The Preview is one HTML file that works offline. Links switch Screens. Buttons open Dialogs and Sheets. Tabs, Menus and Selects work. Charts show as SVG images. A toolbar shows the sketch at desktop, tablet or phone width.
 - The export is code that you keep. It imports the shadcn components and the Custom components of your own project. With `--router`, the links use the `Link` component of Next.js or React Router.
@@ -67,7 +68,33 @@ Screen "Orders" id=orders subtitle="Manage and track customer orders"
 
 <img src="docs/assets/preview-orders.png" alt="The Preview of the Orders Screen at desktop width and at phone width. On the desktop, a Sidebar is on the left and three cards are in one row. On the phone, a menu button replaces the Sidebar and the cards are in one column." width="100%">
 
-The full file is [`examples/orders.skz`](examples/orders.skz). The [documentation](https://jctosta.github.io/skizo/#examples) shows it and four other sketches next to their live Preview and their shadcn export.
+The full file is [`examples/orders.skz`](examples/orders.skz). The [documentation](https://jctosta.github.io/skizo/#examples) shows it and five other sketches next to their live Preview and their shadcn export.
+
+### Phone apps
+
+Write a TabBar before the first Screen to sketch a phone app:
+
+```
+TabBar
+  Link "Trips" icon=plane to=trips
+  Link "Profile" icon=user to=profile
+
+Screen "Trips" id=trips
+  Card "Lisbon" desc="12 to 18 March"
+    footer
+      Button "View trip" variant=outline to=lisbon
+  Button "New trip" icon=plus floating opens=new-trip
+  Sheet "New trip" id=new-trip side=bottom
+    Input "Destination"
+
+Screen "Lisbon" id=lisbon back=trips
+  List items="Day 1: Alfama,Day 2: Belém"
+
+Screen "Profile" id=profile
+  Button "Sign out" variant=outline
+```
+
+Each Screen shows the TabBar at the bottom, and the Link of the current Screen is active. The Lisbon Screen has a Back button before its title. The "New trip" Button stays at the bottom right, above the TabBar, and opens a Sheet from the bottom. A file can have a Sidebar and a TabBar. Then a phone shows the TabBar, and a tablet or a desktop shows the Sidebar. The full example is [`examples/trips.skz`](examples/trips.skz).
 
 ## Install
 
@@ -76,13 +103,13 @@ You need Node.js 22.12 or later and Git. Skizo installs from a Git tag. Always p
 With pnpm (recommended):
 
 ```sh
-pnpm add -g github:jctosta/skizo#v0.4.0-alpha.1
+pnpm add -g github:jctosta/skizo#v0.5.0-alpha.1
 ```
 
 With npm:
 
 ```sh
-npm install -g --allow-git=all github:jctosta/skizo#v0.4.0-alpha.1
+npm install -g --allow-git=all github:jctosta/skizo#v0.5.0-alpha.1
 ```
 
 The tag points to a commit on the `release` branch. That commit holds only the built CLI. It has no install scripts and no dependencies. To pin one exact build, use the commit hash of the tag instead of the tag. The [install section](https://jctosta.github.io/skizo/#getting-started) of the documentation shows how.
@@ -103,11 +130,11 @@ skizo export orders.skz --target shadcn --router next       # write the links wi
 skizo export orders.skz --target shadcn --router react-router   # write the links with Link from react-router
 ```
 
-A shared Sidebar becomes one more file, `app-sidebar.tsx`. `preview` and `export` do not accept a file that fails `check`. The exit code is 0 for success, 1 when the file has errors, and 2 when the command is not correct or Skizo cannot read the file.
+A shared Sidebar becomes one more file, `app-sidebar.tsx`, and a TabBar becomes `app-tab-bar.tsx`. `preview` and `export` do not accept a file that fails `check`. The exit code is 0 for success, 1 when the file has errors, and 2 when the command is not correct or Skizo cannot read the file.
 
 ## Use Skizo with an agent
 
-`skizo guide` prints the full language in about 1,300 tokens. Add these lines to the instructions for your agent, for example in `AGENTS.md` or `CLAUDE.md`:
+`skizo guide` prints the full language in about 1,350 tokens. Add these lines to the instructions for your agent, for example in `AGENTS.md` or `CLAUDE.md`:
 
 ```
 Before you write UI code, make a sketch in Skizo:
@@ -123,7 +150,7 @@ While the agent works, keep `skizo preview <name>.skz --watch` open. The page re
 
 | Group | Element types |
 |---|---|
-| Screens and navigation | [Screen](https://jctosta.github.io/skizo/#screen), [Sidebar, Link](https://jctosta.github.io/skizo/#sidebar) |
+| Screens and navigation | [Screen](https://jctosta.github.io/skizo/#screen), [Sidebar, Link](https://jctosta.github.io/skizo/#sidebar), [TabBar](https://jctosta.github.io/skizo/#tabbar) |
 | Layout | [Stack, Row](https://jctosta.github.io/skizo/#stack), [Grid](https://jctosta.github.io/skizo/#grid), [Separator](https://jctosta.github.io/skizo/#separator), [Card](https://jctosta.github.io/skizo/#card), [Tabs, Tab](https://jctosta.github.io/skizo/#tabs) |
 | Content | [Heading](https://jctosta.github.io/skizo/#heading), [Text](https://jctosta.github.io/skizo/#text), [Stat](https://jctosta.github.io/skizo/#stat), [Badge](https://jctosta.github.io/skizo/#badge), [Avatar](https://jctosta.github.io/skizo/#avatar), [Image](https://jctosta.github.io/skizo/#image), [Alert](https://jctosta.github.io/skizo/#alert), [Progress](https://jctosta.github.io/skizo/#progress), [Table](https://jctosta.github.io/skizo/#table), [List](https://jctosta.github.io/skizo/#list), [Chart](https://jctosta.github.io/skizo/#chart) |
 | Actions and forms | [Button](https://jctosta.github.io/skizo/#button), [Input](https://jctosta.github.io/skizo/#input), [Textarea](https://jctosta.github.io/skizo/#textarea), [Select](https://jctosta.github.io/skizo/#select), [Checkbox, Switch](https://jctosta.github.io/skizo/#checkbox), [Radio](https://jctosta.github.io/skizo/#radio) |

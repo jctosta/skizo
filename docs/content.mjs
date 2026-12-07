@@ -99,7 +99,7 @@ node packages/cli/dist/cli.mjs --help`)}`,
     html: `
 <p>Coding agents such as Claude Code, Codex and Cursor write Skizo. You look at the Preview and tell the agent
 what to change.</p>
-<p>The command <code>skizo guide</code> prints the Guide. The Guide holds the full language in about 1,300
+<p>The command <code>skizo guide</code> prints the Guide. The Guide holds the full language in about 1,350
 tokens. An agent needs no other document.</p>
 <p>Add these lines to the instructions for your agent, for example in <code>AGENTS.md</code> or
 <code>CLAUDE.md</code>:</p>
@@ -188,11 +188,13 @@ case, for example <code>plus</code>, <code>house</code> or <code>trash-2</code>.
     id: "behavior",
     title: "Behavior",
     html: `
-<p>Behavior is the effect of a click that you write in the source. Skizo has two kinds of Behavior:</p>
+<p>Behavior is the effect of a click that you write in the source. Skizo has three kinds of Behavior:</p>
 <ul>
   <li><code>opens=id</code> on a Button shows the Dialog or Sheet with that id. The Dialog or Sheet must be on
   the same Screen.</li>
-  <li><code>to=screen-id</code> on a Button or a Sidebar Link shows a different Screen of the file.</li>
+  <li><code>to=screen-id</code> on a Button, a Sidebar Link or a TabBar Link shows a different Screen of the file.</li>
+  <li><code>back=screen-id</code> on a Screen puts a Back button before the title. The button shows the Screen
+  with that id.</li>
 </ul>
 <p>All other interactions work without Behavior:</p>
 <ul>
@@ -232,7 +234,17 @@ it from the left. The Preview and the export use the same Tailwind classes: <cod
 Phone (390 px). If the window is narrower than the width, the Preview makes the sketch smaller to fit the
 window. To open the Preview at a width, use <code>--viewport</code>:</p>
 ${h.sh("skizo preview orders.skz --viewport phone")}
-<p>With <code>--watch</code>, the page keeps the width and the Screen after each reload.</p>`,
+<p>With <code>--watch</code>, the page keeps the width and the Screen after each reload.</p>
+<h3>Phone apps</h3>
+<p>Write a TabBar before the first Screen to sketch a phone app. The TabBar is the bottom navigation of all
+Screens. The Preview of a file with a TabBar opens at phone width. These items also help on a phone:</p>
+<ul>
+  <li><code>back=screen-id</code> on a Screen puts a Back button before the title.</li>
+  <li>A Button with the <code>floating</code> flag stays at the bottom right of the Screen, above the TabBar.</li>
+  <li>A Sheet with <code>side=bottom</code> comes up from the bottom of the Screen.</li>
+</ul>
+<p>A file can have a Sidebar and a TabBar. Then a phone shows the TabBar, and a tablet or a desktop shows the
+Sidebar. The <a href="#example-trips">trips.skz</a> example shows all these items.</p>`,
   },
   {
     id: "cli",

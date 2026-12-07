@@ -59,9 +59,7 @@ Chart "Name"        type=line|bar|area|pie cols="Month,Sales,Costs" (x, then ser
 Custom "ChatBubble" any props, flags and children    a component of the app; only when no type fits
 ```
 
-Write a `Sidebar` at the top level, before the first Screen, to share it with every Screen. A Screen with its own Sidebar shows that one; a `plain` Screen shows none.
-
-For a phone app, write a `TabBar` there too: the bottom navigation of every Screen, and the preview opens at phone width. With a Sidebar as well, phones show the TabBar and larger screens the Sidebar. A `plain` Screen shows no TabBar. A `floating` Button (one per Screen, with an `icon`) stays at the bottom right, above the TabBar.
+Write a `Sidebar` or a `TabBar` (a phone app's bottom navigation) at the top level, before the first Screen, to share it with every Screen. A Screen with its own Sidebar shows that one; a `plain` Screen shows neither. With both, phones show the TabBar and larger screens the Sidebar. A `floating` Button sits at the bottom right; one per Screen.
 
 Sketches fit phones and tablets on their own. A Grid shows 1 column on phones and at most 2 on tablets. Rows wrap. Tables scroll sideways. Write one layout, for desktop.
 
@@ -69,7 +67,7 @@ Sketches fit phones and tablets on their own. A Grid shows 1 column on phones an
 
 - `opens=id` on a `Button` shows a `Dialog` or `Sheet` on the same Screen.
 - `to=screenId` on a `Button` or `Link` goes to another `Screen` in the file. The Sidebar `Link` whose `to` is the current Screen shows as active.
-- `back=screenId` on a `Screen` puts a Back button before its title that goes to that Screen.
+- `back=screenId` on a `Screen` adds a Back button to that Screen.
 - The preview switches Tabs, opens Menus and Selects, and closes Dialogs and Sheets on its own. Don't wire these.
 
 ## Example
