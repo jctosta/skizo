@@ -173,8 +173,14 @@ function elementEntry(entry) {
 
 const lineCount = (code) => code.trimEnd().split("\n").length;
 const charCount = (code) => code.length.toLocaleString("en");
+// Examples git ignores (local scratch such as examples/try.skz) stay out, so a local build matches CI's clean checkout.
+const ignored = new Set(
+  execFileSync("git", ["ls-files", "--others", "--ignored", "--exclude-standard", "--", "examples"], { cwd: root, encoding: "utf8" })
+    .split("\n")
+    .map((path) => path.slice("examples/".length)),
+);
 const exampleFiles = readdirSync(examplesDir)
-  .filter((f) => f.endsWith(".skz"))
+  .filter((f) => f.endsWith(".skz") && !ignored.has(f))
   .sort((a, b) => (a === "orders.skz" ? -1 : b === "orders.skz" ? 1 : a.localeCompare(b)));
 
 function exampleSection(file) {

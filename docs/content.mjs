@@ -337,7 +337,7 @@ export const GROUPS = [
             props: {
               id: "The target of to=. If you do not write it, Skizo makes it from the Label.",
               subtitle: "A muted line below the title.",
-              plain: "Shows no shared Sidebar on this Screen, for example on a sign-in Screen.",
+              plain: "Shows no shared Sidebar and no TabBar on this Screen, for example on a sign-in Screen.",
               back: "Puts a Back button before the title. The button goes to the Screen with this id, for example from a detail Screen to its list.",
             },
           },
@@ -396,7 +396,7 @@ Screen "Profile" id=profile
         height: 300,
         about: { TabBar: { position: "The top level before the first Screen" } },
         notes: [
-          "A TabBar holds 2 to 5 Links. Each Link must have an `icon=`. Do not write `active` on these Links.",
+          "A TabBar holds 2 to 5 Links. Each Link must have an `icon=` and a `to=`. Do not write `active` on these Links.",
           "A file can have one TabBar. A Screen with the `plain` flag shows no TabBar.",
           "The Preview of a file with a TabBar opens at phone width. Use `--viewport` to open it at a different width.",
           "With a TabBar and a Sidebar, a phone shows the TabBar and no menu button. A tablet or a desktop shows the Sidebar and no TabBar.",

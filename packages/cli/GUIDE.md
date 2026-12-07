@@ -27,7 +27,7 @@ The first enum value is the default. `size` and `gap` are always `md|sm|lg`. `ic
 ```
 Screen "Title"      id subtitle plain back           top level; many per file
 Sidebar             children: Link                   first child of Screen, or shared (see below)
-TabBar              children: 2-5 Link, each with icon   shared only (see below)
+TabBar              children: 2-5 Link, each with icon and to   shared only (see below)
 Stack / Row         gap align=start|center|end justify=start|between|end
 Grid                cols=2..6 (default 2) gap; children may set span=N
 Separator

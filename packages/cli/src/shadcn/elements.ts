@@ -250,9 +250,10 @@ export const EMITTERS: Record<string, Emit> = {
   /** AppTabBar's nav, its Links in the bar's look: the current one is the Link whose to= is the `current` prop. */
   TabBar: (node, ctx) => {
     const c = CLASSES.TabBar;
+    // check gives every TabBar Link to= and icon=.
     const links = node.children.map((link) => {
-      const to = link.props.to as string | undefined;
-      const current = to === undefined ? undefined : { expr: `current === ${JSON.stringify(to)} ? "page" : undefined` };
+      const to = link.props.to as string;
+      const current = { expr: `current === ${JSON.stringify(to)} ? "page" : undefined` };
       return screenLink(ctx, to, { "aria-current": current, className: c.link }, lines(icon(ctx, link.props.icon as string, c.icon), text(link.label!)));
     });
     return wrap(`<nav className="${c.nav}">`, lines(...links), "</nav>");

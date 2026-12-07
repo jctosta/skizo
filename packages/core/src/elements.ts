@@ -41,9 +41,9 @@ export type ElementSpec = {
   infer?: (node: Node, parent?: Node) => void;
   /**
    * Rules the generic checks can't express; reports only, never changes the AST. Runs after `infer`, before the
-   * children are walked; `line` defaults to the Element's.
+   * children are walked; `line` and `type` default to the Element's (a rule about a descendant passes the descendant's).
    */
-  check?: (node: Node, err: (message: string, line?: number) => void, parent?: Node) => void;
+  check?: (node: Node, err: (message: string, line?: number, type?: string) => void, parent?: Node) => void;
   /** A flag at most one child may set; with `firstByDefault`, the first child gets it when none does. */
   exclusive?: { flag: string; firstByDefault?: true };
   /** Props any direct child (not in a slot) may set, whatever its type: Grid's span. Anywhere else they are an error. */
@@ -117,7 +117,7 @@ export const ELEMENTS: Record<string, ElementSpec> = {
       const [first, ...extra] = descendants(node)
         .filter((child) => child.type === "Button" && child.props.floating === true)
         .sort((a, b) => a.line - b.line);
-      for (const button of extra) err(`only one Button per Screen can be floating (line ${first!.line} is floating too)`, button.line);
+      for (const button of extra) err(`only one Button per Screen can be floating (line ${first!.line} is floating too)`, button.line, button.type);
     },
   },
   /**
@@ -160,6 +160,7 @@ export const ELEMENTS: Record<string, ElementSpec> = {
     check(node, err, parent) {
       if (parent?.type !== "TabBar") return;
       if (node.props.icon === undefined) err("needs icon=... in a TabBar (the bar shows the icon above the Label)");
+      if (node.props.to === undefined) err("needs to=... in a TabBar (the bar marks the Link whose to= is the current Screen)");
       if (node.props.active === true) err("takes no active in a TabBar (each Screen marks the Link whose to= is that Screen)");
     },
   },

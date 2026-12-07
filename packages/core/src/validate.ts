@@ -84,7 +84,7 @@ export function validate(document: Document, options: CheckOptions = {}): CheckE
       for (const [key, prop] of Object.entries(spec.props))
         if (prop.kind === "ref" && typeof node.props[key] === "string") refs.push({ node, screen: current, key, to: prop.to });
       spec.infer?.(node, parent);
-      spec.check?.(node, (message, line = node.line) => errors.push({ line, type: node.type, message }), parent);
+      spec.check?.(node, (message, line = node.line, type = node.type) => errors.push({ line, type, message }), parent);
       host?.checkChild?.(node, (message) => err(node, message), parent!);
     }
 
