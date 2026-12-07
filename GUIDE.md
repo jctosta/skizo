@@ -16,7 +16,7 @@ Type "Label" flag key=value key="value with spaces"
 - A line that is only a string is a text paragraph: `"Some text"`.
 - `| a | b | c` lines are Table or Chart rows. `//` starts a comment line.
 - Lowercase slot words group children: `actions` (Screen/Card header actions), `footer` (Card/Dialog/Sheet footer).
-- Any element can take `id=name`. Ids are the targets of `opens=` and `to=`.
+- Any element can take `id=name`. Ids are the targets of `opens=`, `to=` and `back=`.
 - Give content one way only: a label or `lorem=N`; `|` rows or `rows=N`; `items=` or `rows=N`.
 - `icon-only` (Button, Menu) shows only the `icon=`; the label is still required.
 
@@ -25,8 +25,9 @@ Type "Label" flag key=value key="value with spaces"
 The first enum value is the default. `size` and `gap` are always `md|sm|lg`. `icon` is a Lucide name (`plus`, `home`).
 
 ```
-Screen "Title"      id subtitle plain                top level; many per file
+Screen "Title"      id subtitle plain back           top level; many per file
 Sidebar             children: Link                   first child of Screen, or shared (see below)
+TabBar              children: 2-5 Link, each with icon and to   shared only (see below)
 Stack / Row         gap align=start|center|end justify=start|between|end
 Grid                cols=2..6 (default 2) gap; children may set span=N
 Separator
@@ -41,11 +42,11 @@ Progress            value=0..100
 Card "Title"        desc; slots: actions footer
 Tabs > Tab "Label"  active (one Tab); Tab children = its panel
 Dialog "Title"      desc open; slot: footer          direct child of Screen
-Sheet "Title"       desc open side=right|left; slot: footer   direct child of Screen
+Sheet "Title"       desc open side=right|left|bottom; slot: footer   direct child of Screen
 Menu "Trigger"      icon variant icon-only open (as Button); children: Item "Label" (destructive disabled)
 Button "Label"      variant=default|secondary|outline|ghost|destructive|link
-                    size icon icon-only disabled loading opens to
-Link "Label"        icon active to                   only in Sidebar
+                    size icon icon-only disabled loading floating opens to
+Link "Label"        icon active to                   only in Sidebar or TabBar
 Input "Label"       type=text|email|password|number|search placeholder value error disabled
 Textarea "Label"    placeholder value rows
 Select "Label"      options value placeholder open
@@ -58,7 +59,7 @@ Chart "Name"        type=line|bar|area|pie cols="Month,Sales,Costs" (x, then ser
 Custom "ChatBubble" any props, flags and children    a component of the app; only when no type fits
 ```
 
-Write a `Sidebar` at the top level, before the first Screen, to share it with every Screen. A Screen with its own Sidebar shows that one; a `plain` Screen shows none.
+Write a `Sidebar` or a `TabBar` (a phone app's bottom navigation) at the top level, before the first Screen, to share it with every Screen. A Screen with its own Sidebar shows that one; a `plain` Screen shows neither. With both, phones show the TabBar and larger screens the Sidebar. A `floating` Button sits at the bottom right; one per Screen.
 
 Sketches fit phones and tablets on their own. A Grid shows 1 column on phones and at most 2 on tablets. Rows wrap. Tables scroll sideways. Write one layout, for desktop.
 
@@ -66,6 +67,7 @@ Sketches fit phones and tablets on their own. A Grid shows 1 column on phones an
 
 - `opens=id` on a `Button` shows a `Dialog` or `Sheet` on the same Screen.
 - `to=screenId` on a `Button` or `Link` goes to another `Screen` in the file. The Sidebar `Link` whose `to` is the current Screen shows as active.
+- `back=screenId` on a `Screen` adds a Back button to that Screen.
 - The preview switches Tabs, opens Menus and Selects, and closes Dialogs and Sheets on its own. Don't wire these.
 
 ## Example

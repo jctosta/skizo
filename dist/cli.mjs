@@ -114,13 +114,20 @@ const flex$1 = {
 * Screens go only at the top level; that rule lives in validate.ts.
 */
 const ELEMENTS = {
-	/** Every Screen gets an id: the slug of its Label when it has no id=. `plain` hides the shared Sidebar. */
+	/**
+	* Every Screen gets an id: the slug of its Label when it has no id=. `plain` hides the shared Sidebar. back= puts a
+	* Back Button before the title that goes to that Screen.
+	*/
 	Screen: {
 		label: "required",
 		props: {
 			id: { kind: "string" },
 			subtitle: { kind: "string" },
-			plain: { kind: "flag" }
+			plain: { kind: "flag" },
+			back: {
+				kind: "ref",
+				to: ["Screen"]
+			}
 		},
 		children: "any",
 		slots: ["actions"],
@@ -131,6 +138,8 @@ const ELEMENTS = {
 		check(node, err) {
 			if (node.props.id === void 0 && node.label !== void 0) err("cannot derive an id from the Label (add id=name)");
 			if (node.props.plain === true && node.children.some((child) => child.type === "Sidebar")) err("has both its own Sidebar and plain (keep one)");
+			const [first, ...extra] = descendants(node).filter((child) => child.type === "Button" && child.props.floating === true).sort((a, b) => a.line - b.line);
+			for (const button of extra) err(`only one Button per Screen can be floating (line ${first.line} is floating too)`, button.line, button.type);
 		}
 	},
 	/**
@@ -150,6 +159,19 @@ const ELEMENTS = {
 			if (parent?.type === "Screen" && parent.children.indexOf(node) > 0) err("must be the first child of its Screen");
 		}
 	},
+	/**
+	* The bottom navigation of a phone app: written once at the top level, before the first Screen (validate.ts places
+	* it in Document.tabBar), and shown on every Screen that is not plain.
+	*/
+	TabBar: {
+		label: "none",
+		props: {},
+		children: ["Link"],
+		check(node, err) {
+			const n = node.children.length;
+			if (n < 2 || n > 5) err(`holds 2 to 5 Links, not ${n}`);
+		}
+	},
 	Link: {
 		label: "required",
 		props: {
@@ -160,7 +182,13 @@ const ELEMENTS = {
 				to: ["Screen"]
 			}
 		},
-		parents: ["Sidebar"]
+		parents: ["Sidebar", "TabBar"],
+		check(node, err, parent) {
+			if (parent?.type !== "TabBar") return;
+			if (node.props.icon === void 0) err("needs icon=... in a TabBar (the bar shows the icon above the Label)");
+			if (node.props.to === void 0) err("needs to=... in a TabBar (the bar marks the Link whose to= is the current Screen)");
+			if (node.props.active === true) err("takes no active in a TabBar (each Screen marks the Link whose to= is that Screen)");
+		}
 	},
 	Heading: {
 		label: "required",
@@ -365,7 +393,11 @@ const ELEMENTS = {
 			...dialog$2,
 			side: {
 				kind: "enum",
-				values: ["right", "left"]
+				values: [
+					"right",
+					"left",
+					"bottom"
+				]
 			}
 		},
 		children: "any",
@@ -416,6 +448,8 @@ const ELEMENTS = {
 			"icon-only": { kind: "flag" },
 			disabled: { kind: "flag" },
 			loading: { kind: "flag" },
+			/** Pinned at the bottom right of its Screen, above the TabBar (one per Screen: Screen's check). */
+			floating: { kind: "flag" },
 			opens: {
 				kind: "ref",
 				to: ["Dialog", "Sheet"]
@@ -428,6 +462,7 @@ const ELEMENTS = {
 		check(node, err, parent) {
 			iconOnly(node, err, parent);
 			if (node.props.opens !== void 0 && node.props.to !== void 0) err("has both opens= and to= (keep one)");
+			if (node.props.floating === true && node.props.icon === void 0) err("floating needs icon=... too");
 		}
 	},
 	Input: {
@@ -508,6 +543,12 @@ const ELEMENTS = {
 		}
 	}
 };
+/** Every Element under `node`, in its children and its slots, at any depth. */
+const descendants = (node) => [
+	...node.children,
+	...node.slots?.actions ?? [],
+	...node.slots?.footer ?? []
+].flatMap((child) => [child, ...descendants(child)]);
 /** "Order list" → "order-list". */
 const slugify = (label) => label.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 /**
@@ -644,13 +685,29 @@ function tokenize(rest, node, err) {
 /** `| a | b |` → ["a", "b"]; the trailing pipe is optional. */
 const cells = (row) => row.replace(/^\|/, "").replace(/\|\s*$/, "").split("|").map((c) => c.trim());
 // ../core/src/validate.ts
+/**
+* Top-level Element types that every Screen shares when written before the first Screen: the Document key each goes
+* to, and why a second one or a later one is an error.
+*/
+const SHARED = {
+	Sidebar: {
+		key: "sidebar",
+		twice: "only one Sidebar per file can be shared",
+		late: "must come before the first Screen to be shared (or go first inside a Screen)"
+	},
+	TabBar: {
+		key: "tabBar",
+		twice: "only one TabBar per file",
+		late: "must come before the first Screen (it shows on every Screen)"
+	}
+};
 /** `id=`, which every Element takes without listing it. */
 const ID_PROP = { kind: "string" };
 /**
 * Checks a parsed document against the ELEMENTS schemas. Generic: per-Element-type rules belong in ELEMENTS; the
-* only types named here are those of the top level: Screens, and the shared Sidebar before them.
+* only types named here are those of the top level: Screens, and the shared Sidebar and TabBar before them.
 * Mutates the AST into what Backends read: coerced prop values, defaults, inferred props (ELEMENTS `infer`), and
-* the shared Sidebar moved from `screens` to `sidebar`.
+* the shared Sidebar and TabBar moved from `screens` to `sidebar` and `tabBar`.
 */
 function validate(document, options = {}) {
 	const errors = [];
@@ -665,8 +722,12 @@ function validate(document, options = {}) {
 		type: node.type,
 		message
 	});
-	const top = document.screens.findIndex((node) => node.type === "Sidebar" || node.type === "Screen");
-	if (document.screens[top]?.type === "Sidebar") [document.sidebar] = document.screens.splice(top, 1);
+	const firstScreen = document.screens.findIndex((node) => node.type === "Screen");
+	for (const node of document.screens.slice(0, firstScreen < 0 ? void 0 : firstScreen)) {
+		const shared = SHARED[node.type];
+		if (shared && !document[shared.key]) document[shared.key] = node;
+	}
+	document.screens = document.screens.filter((node) => node !== document.sidebar && node !== document.tabBar);
 	for (const link of document.sidebar?.children ?? []) if (link.props.active === true) err(link, "takes no active in a shared Sidebar (each Screen marks the Link whose to= is that Screen)");
 	if (!document.screens.length) errors.push({
 		line: 1,
@@ -677,11 +738,13 @@ function validate(document, options = {}) {
 		const spec = ELEMENTS[node.type];
 		if (!spec) err(node, `unknown Element type "${node.type}"${didYouMean(node.type, Object.keys(ELEMENTS))}`);
 		else {
-			if (!parent && node.type === "Sidebar" && node !== document.sidebar) {
-				if (document.sidebar) err(node, `only one Sidebar per file can be shared (line ${document.sidebar.line} is shared too)`);
-				else err(node, "must come before the first Screen to be shared (or go first inside a Screen)");
-			} else if (!parent && node.type !== "Screen" && node !== document.sidebar) err(node, "must be inside a Screen (only Screens go at the top level)");
+			const shared = SHARED[node.type];
+			if (!parent && shared && node !== document[shared.key]) {
+				const first = document[shared.key];
+				err(node, first ? `${shared.twice} (line ${first.line} is shared too)` : shared.late);
+			} else if (!parent && node.type !== "Screen" && !shared) err(node, "must be inside a Screen (only Screens go at the top level)");
 			if (parent && node.type === "Screen") err(node, "must be at the top level, not inside another Element");
+			if (parent && node.type === "TabBar") err(node, "must be at the top level, before the first Screen (it shows on every Screen)");
 			const allowed = parent && !inSlot ? ELEMENTS[parent.type]?.children : "any";
 			if (!allowed) err(node, `cannot go inside ${parent.type} (${parent.type} takes no children)`);
 			else if (allowed !== "any" && !allowed.includes(node.type)) err(node, `cannot go inside ${parent.type} (allowed: ${allowed.join(", ")})`);
@@ -701,9 +764,9 @@ function validate(document, options = {}) {
 				to: prop.to
 			});
 			spec.infer?.(node, parent);
-			spec.check?.(node, (message, line = node.line) => errors.push({
+			spec.check?.(node, (message, line = node.line, type = node.type) => errors.push({
 				line,
-				type: node.type,
+				type,
 				message
 			}), parent);
 			host?.checkChild?.(node, (message) => err(node, message), parent);
@@ -726,7 +789,11 @@ function validate(document, options = {}) {
 			if (!first && firstByDefault && node.children[0]) node.children[0].props[flag] = true;
 		}
 	};
-	for (const s of document.sidebar ? [document.sidebar, ...document.screens] : document.screens) {
+	for (const s of [
+		document.sidebar,
+		document.tabBar,
+		...document.screens
+	].filter((node) => node !== void 0)) {
 		current = s;
 		walk(s);
 	}
@@ -841,19 +908,37 @@ function emitterFor(emitters, type, backend) {
 	return emit;
 }
 /**
-* The Sidebar a Screen shows (the page shell's column) and the rest, the Screen's body. The Sidebar is its first
-* child, else `shared` (Document.sidebar) unless the Screen is plain. With `isShared`, the Backend marks the active
-* Link for this Screen itself: the shared node has none.
+* The Sidebar a Screen shows (the page shell's column), its TabBar and the rest, the Screen's body. The Sidebar is its
+* first child, else `shared.sidebar` (Document.sidebar) unless the Screen is plain; the TabBar is `shared.tabBar`
+* unless the Screen is plain. With `isShared`, the Backend marks the active Link for this Screen itself: the shared
+* node has none. A Screen with a TabBar has no Sidebar toggle: on phones the TabBar is its navigation.
 */
 function screenParts(screen, shared) {
 	const own = screen.children[0]?.type === "Sidebar" ? screen.children[0] : void 0;
-	const sidebar = own ?? (screen.props.plain === true ? void 0 : shared);
+	const plain = screen.props.plain === true;
+	const sidebar = own ?? (plain ? void 0 : shared.sidebar);
+	const tabBar = plain ? void 0 : shared.tabBar;
 	return {
 		sidebar,
 		isShared: !own && sidebar !== void 0,
+		tabBar,
 		body: own ? screen.children.slice(1) : screen.children
 	};
 }
+/** The Button a Screen's back= puts before its title: icon-only, named "Back", going to that Screen. */
+const backButton = (screen) => screen.props.back === void 0 ? void 0 : {
+	type: "Button",
+	label: "Back",
+	props: {
+		variant: "ghost",
+		size: "md",
+		icon: "arrow-left",
+		"icon-only": true,
+		to: screen.props.back
+	},
+	children: [],
+	line: screen.line
+};
 const ARROWS = {
 	none: "",
 	up: "↑",
@@ -910,7 +995,7 @@ const CLASSES = {
 		headerWithActions: "grid-cols-[1fr_auto] gap-x-4",
 		actions: "col-start-2 row-span-2 row-start-1 flex items-center gap-2 self-start justify-self-end",
 		title: "text-2xl font-semibold tracking-tight",
-		/** With a Sidebar: the Sidebar toggle, then the title. */
+		/** With a Sidebar or back=: the Sidebar toggle, then the Back Button, then the title. */
 		titleRow: "flex items-center gap-2",
 		/** The Sidebar toggle: a ghost icon button that opens the Sidebar in a left Sheet on phones; from md: the column shows instead. */
 		sidebarToggle: "md:hidden",
@@ -924,6 +1009,18 @@ const CLASSES = {
 	Sidebar: {
 		root: "hidden w-64 shrink-0 flex-col border-r bg-muted/50 p-2 md:flex",
 		nav: "flex flex-col gap-1"
+	},
+	/**
+	* Plain markup in every Backend: a bar fixed to the bottom of the screen, one equal column per Link, the icon above
+	* the Label. The Screen puts it in `slot`, an in-flow block as high as the bar at the end of its main area, so the
+	* bar never covers the last content. With a Sidebar, `withSidebar` hides the slot from md: (the Sidebar shows there).
+	*/
+	TabBar: {
+		slot: "h-16 shrink-0",
+		withSidebar: "md:hidden",
+		nav: "fixed inset-x-0 bottom-0 z-40 flex h-16 border-t bg-background",
+		link: "flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground",
+		icon: "size-5 shrink-0"
 	},
 	/** shadcn's SidebarMenuButton look; the active Link carries aria-current="page". */
 	Link: {
@@ -1087,6 +1184,13 @@ const CLASSES = {
 		content: "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg",
 		right: "inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
 		left: "inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
+		bottom: "inset-x-0 bottom-0 h-auto border-t",
+		/**
+		* Added in every Backend to a bottom Sheet (`bottomBody` to its body): at most 80% of the screen high, and taller
+		* content scrolls in the body. The panel itself never scrolls, so header and footer stay and dropdowns are not clipped.
+		*/
+		bottomCap: "max-h-[80vh]",
+		bottomBody: "min-h-0 overflow-y-auto",
 		header: "flex flex-col gap-1.5 p-4",
 		title: "font-medium text-foreground",
 		desc: "text-sm text-muted-foreground",
@@ -1119,7 +1223,17 @@ const CLASSES = {
 		/** The loading spinner icon. */
 		spinner: "animate-spin",
 		/** An icon-only Label: hidden, still the accessible name. */
-		hiddenLabel: "sr-only"
+		hiddenLabel: "sr-only",
+		/**
+		* A floating Button, pinned at the bottom right of its Screen above the content (Overlays still cover it), with
+		* one bottom offset: above the TabBar where its Screen shows one, on phones only when a Sidebar takes over from md:.
+		*/
+		floating: {
+			root: "fixed right-4 z-40 shadow-lg",
+			bottom: "bottom-4",
+			aboveTabBar: "bottom-20",
+			aboveTabBarOnPhones: "bottom-20 md:bottom-4"
+		}
 	},
 	/** Shared by the form-control Element types: a Label above its control, error text below. */
 	Field: {
@@ -1166,6 +1280,12 @@ control: "flex min-h-16 w-full rounded-md border border-input bg-transparent px-
 };
 /** Joins the truthy class strings. */
 const cx = (...classes) => classes.filter(Boolean).join(" ");
+/** A floating Button's classes on `screen`, which shows the `shared` Sidebar and TabBar as screenParts says. */
+function floatingClasses(screen, shared) {
+	const f = CLASSES.Button.floating;
+	const { sidebar, tabBar } = screenParts(screen, shared);
+	return cx(f.root, tabBar ? sidebar ? f.aboveTabBarOnPhones : f.aboveTabBar : f.bottom);
+}
 /** A checked Stack or Row's classes. */
 function flexClasses(node) {
 	const c = CLASSES[node.type];
@@ -1328,10 +1448,13 @@ const attrs = (pairs) => Object.entries(pairs).map(([name, v]) => v === void 0 |
 const fieldId$1 = (node) => `field-${node.line}`;
 /** Where `to=` goes in the Preview: the hash names the Screen to show (SCRIPTS.to). */
 const screenHref = (id) => `#${encodeURIComponent(id)}`;
-/** The shared Sidebar as one Screen shows it: a copy whose Link to that Screen is active, so the shared node stays as written. */
-const activeFor = (sidebar, id) => ({
-	...sidebar,
-	children: sidebar.children.map((link) => link.props.to === id ? {
+/**
+* A shared Sidebar or the TabBar as one Screen shows it: a copy whose Link to that Screen is active, so the shared
+* node stays as written.
+*/
+const activeFor = (nav, id) => ({
+	...nav,
+	children: nav.children.map((link) => link.props.to === id ? {
 		...link,
 		props: {
 			...link.props,
@@ -1339,6 +1462,15 @@ const activeFor = (sidebar, id) => ({
 		}
 	} : link)
 });
+/** A Link of a Sidebar or the TabBar: an anchor to its Screen, current when active. Without to= it goes nowhere yet: no href. */
+function link(node, ctx, classes, iconClasses) {
+	const { icon, to, active } = node.props;
+	if (to !== void 0) ctx.script("to");
+	return `<a${attrs({
+		href: to === void 0 ? void 0 : screenHref(to),
+		"aria-current": active && "page"
+	})} class="${classes}">${icon === void 0 ? "" : iconSvg(icon, iconClasses)}${esc(node.label)}</a>`;
+}
 /** A form control under its Label, with error text below. */
 const field$1 = (node, control, error) => [
 	`<div class="${CLASSES.Field.root}">`,
@@ -1357,17 +1489,21 @@ const EMITTERS$1 = {
 	/**
 	* With a Sidebar: a page shell, the sidebar column beside the main area. On phones the column hides and the Sidebar
 	* toggle before the title opens it in a left Sheet, through the Dialog and Sheet machinery (SCRIPTS.dialog).
+	* With a TabBar: the bar's slot ends the main area, and the TabBar replaces the Sidebar toggle on phones.
 	*/
 	Screen: (node, ctx) => {
 		const c = CLASSES.Screen;
 		const id = node.props.id;
 		const subtitle = node.props.subtitle;
 		const actions = node.slots?.actions;
-		const { sidebar, isShared, body } = screenParts(node, ctx.sidebar);
+		const { sidebar, isShared, tabBar, body } = screenParts(node, ctx);
 		const title = `<h1 class="${c.title}">${esc(node.label)}</h1>`;
 		const b = CLASSES.Button;
 		const sidebarToggle = `<button type="button" data-opens="${esc(id)}" aria-haspopup="dialog" class="${cx(b.base, b.variant.ghost, b.iconSize.md, c.sidebarToggle)}">${iconSvg("menu")}<span class="${b.hiddenLabel}">Menu</span></button>`;
-		const main = lines(`<header class="${cx(c.header, actions && c.headerWithActions)}">`, sidebar ? div(c.titleRow, lines(sidebarToggle, title)) : title, subtitle !== void 0 && `<p class="${c.subtitle}">${esc(subtitle)}</p>`, actions && div(c.actions, ctx.render(actions)), `</header>`, div(c.body, ctx.render(body)));
+		const back = backButton(node);
+		const lead = lines(sidebar && !tabBar && sidebarToggle, back && button(back, ctx));
+		const t = CLASSES.TabBar;
+		const main = lines(`<header class="${cx(c.header, actions && c.headerWithActions)}">`, lead ? div(c.titleRow, lines(lead, title)) : title, subtitle !== void 0 && `<p class="${c.subtitle}">${esc(subtitle)}</p>`, actions && div(c.actions, ctx.render(actions)), `</header>`, div(c.body, ctx.render(body)), tabBar && div(cx(t.slot, sidebar && t.withSidebar), ctx.render([activeFor(tabBar, id)])));
 		if (!sidebar) return lines(`<section data-screen="${esc(id)}" class="${c.root}">`, main, `</section>`);
 		const shown = isShared ? activeFor(sidebar, id) : sidebar;
 		const sheet = {
@@ -1380,19 +1516,16 @@ const EMITTERS$1 = {
 			children: [shown],
 			line: node.line
 		};
-		return lines(`<section data-screen="${esc(id)}" class="${c.shell}">`, lines(`<aside class="${CLASSES.Sidebar.root}">`, ctx.render([shown]), "</aside>"), div(c.main, main), ctx.render([sheet]), `</section>`);
+		return lines(`<section data-screen="${esc(id)}" class="${c.shell}">`, lines(`<aside class="${CLASSES.Sidebar.root}">`, ctx.render([shown]), "</aside>"), div(c.main, main), !tabBar && ctx.render([sheet]), `</section>`);
 	},
 	/** The Sidebar's nav: the Screen puts it in its column and in the Sheet of its Sidebar toggle. */
 	Sidebar: (node, ctx) => lines(`<nav class="${CLASSES.Sidebar.nav}">`, ctx.render(node.children), "</nav>"),
-	/** A Link without to= goes nowhere yet: no href. */
-	Link: (node, ctx) => {
-		const { icon, to, active } = node.props;
-		if (to !== void 0) ctx.script("to");
-		return `<a${attrs({
-			href: to === void 0 ? void 0 : screenHref(to),
-			"aria-current": active && "page"
-		})} class="${CLASSES.Link.root}">${icon === void 0 ? "" : iconSvg(icon, CLASSES.Link.icon)}${esc(node.label)}</a>`;
+	/** Renders its Links too, in the bar's look. */
+	TabBar: (node, ctx) => {
+		const c = CLASSES.TabBar;
+		return lines(`<nav class="${c.nav}">`, ...node.children.map((child) => link(child, ctx, c.link, c.icon)), "</nav>");
 	},
+	Link: (node, ctx) => link(node, ctx, CLASSES.Link.root, CLASSES.Link.icon),
 	Heading: (node) => {
 		const level = node.props.level;
 		return `<h${level} class="${CLASSES.Heading[level]}">${esc(node.label)}</h${level}>`;
@@ -1494,7 +1627,12 @@ const EMITTERS$1 = {
 		return figure(lines(cartesian(type, rows, cols.length - 1), labels, legend));
 	},
 	Dialog: (node, ctx) => dialog$1(node, ctx, CLASSES.Dialog, CLASSES.Dialog.content),
-	Sheet: (node, ctx) => dialog$1(node, ctx, CLASSES.Sheet, cx(CLASSES.Sheet.content, CLASSES.Sheet[node.props.side])),
+	Sheet: (node, ctx) => {
+		const c = CLASSES.Sheet;
+		const side = node.props.side;
+		const bottom = side === "bottom";
+		return dialog$1(node, ctx, c, cx(c.content, c[side], bottom && c.bottomCap), cx(c.body, bottom && c.bottomBody));
+	},
 	/** Renders its Tabs too: triggers and panels pair up by position. */
 	Tabs: (node, ctx) => {
 		const c = CLASSES.Tabs;
@@ -1640,7 +1778,7 @@ const EMITTERS$1 = {
 * Dialog and Sheet: a backdrop and a panel, hidden until a Button's opens= shows them, or shown on load with `open`.
 * The close button, the backdrop and footer Buttons without Behavior carry data-dialog-close (SCRIPTS.dialog).
 */
-function dialog$1(node, ctx, c, panel) {
+function dialog$1(node, ctx, c, panel, body = c.body) {
 	ctx.script("dialog");
 	const b = CLASSES.Button;
 	const desc = node.props.desc;
@@ -1651,7 +1789,7 @@ function dialog$1(node, ctx, c, panel) {
 	return lines(`<div${attrs({
 		"data-dialog": node.props.id ?? "",
 		hidden: node.props.open !== true
-	})}>`, `<div data-dialog-close class="${c.backdrop}"></div>`, `<div role="dialog" aria-modal="true" aria-labelledby="${title}" class="${panel}">`, div(c.header, lines(`<h2 id="${title}" class="${c.title}">${esc(node.label)}</h2>`, desc !== void 0 && `<p class="${c.desc}">${esc(desc)}</p>`)), node.children.length > 0 && div(c.body, ctx.render(node.children)), footer && div(c.footer, lines(...footer)), `<button type="button" data-dialog-close class="${cx(b.base, b.variant.ghost, b.iconSize.sm, c.close)}">${iconSvg("x")}<span class="${b.hiddenLabel}">Close</span></button>`, "</div>", "</div>");
+	})}>`, `<div data-dialog-close class="${c.backdrop}"></div>`, `<div role="dialog" aria-modal="true" aria-labelledby="${title}" class="${panel}">`, div(c.header, lines(`<h2 id="${title}" class="${c.title}">${esc(node.label)}</h2>`, desc !== void 0 && `<p class="${c.desc}">${esc(desc)}</p>`)), node.children.length > 0 && div(body, ctx.render(node.children)), footer && div(c.footer, lines(...footer)), `<button type="button" data-dialog-close class="${cx(b.base, b.variant.ghost, b.iconSize.sm, c.close)}">${iconSvg("x")}<span class="${b.hiddenLabel}">Close</span></button>`, "</div>", "</div>");
 }
 /** A Button: a <button>, or a link styled as one with to=. `trigger` adds attributes to the <button>, for Menu's. */
 function button(node, ctx, trigger = "") {
@@ -1662,7 +1800,8 @@ function button(node, ctx, trigger = "") {
 	const glyph = loading ? iconSvg("loader-circle", cx("size-4", c.spinner)) : icon !== void 0 ? iconSvg(icon) : "";
 	const label = iconOnly ? `<span class="${c.hiddenLabel}">${esc(node.label)}</span>` : esc(node.label);
 	const disabled = node.props.disabled === true || loading;
-	const classes = cx(c.base, c.variant[variant], (iconOnly ? c.iconSize : c.size)[size]);
+	const floating = node.props.floating === true && floatingClasses(ctx.screen, ctx);
+	const classes = cx(c.base, c.variant[variant], (iconOnly ? c.iconSize : c.size)[size], floating);
 	const to = disabled ? void 0 : node.props.to;
 	if (to !== void 0) {
 		ctx.script("to");
@@ -1883,13 +2022,19 @@ const TOOLBAR = {
 function renderPreview(document, viewport = "desktop") {
 	const scripts = /* @__PURE__ */ new Set();
 	const paths = nodePaths(document);
-	const ctx = (node) => ({
-		path: paths.get(node),
-		render: (nodes) => render(nodes, ctx),
-		script: (name) => scripts.add(name),
-		sidebar: document.sidebar
-	});
-	const body = document.screens.map((screen) => render([screen], ctx)).map((html, i) => i > 0 && scripts.has("to") ? html.replace(/^<section/, "<section hidden") : html).join("\n");
+	/** The Ctx factory for the Elements of `screen`. */
+	const on = (screen) => {
+		const ctx = (node) => ({
+			path: paths.get(node),
+			render: (nodes) => render(nodes, ctx),
+			script: (name) => scripts.add(name),
+			sidebar: document.sidebar,
+			tabBar: document.tabBar,
+			screen
+		});
+		return ctx;
+	};
+	const body = document.screens.map((screen) => render([screen], on(screen))).map((html, i) => i > 0 && scripts.has("to") ? html.replace(/^<section/, "<section hidden") : html).join("\n");
 	const handlers = Object.keys(SCRIPTS).filter((name) => scripts.has(name)).map((name) => SCRIPTS[name]);
 	const title = esc(document.screens[0].label);
 	const buttons = Object.keys(VIEWPORTS).map((name) => `<button type="button" value="${name}" data-width="${VIEWPORTS[name]}" aria-pressed="${name === viewport}" title="${VIEWPORTS[name]} px" class="${TOOLBAR.button}">${name[0].toUpperCase()}${name.slice(1)}</button>`);
@@ -2101,7 +2246,10 @@ function dialog(node, ctx, { trigger, body } = {}) {
 	const ui = (part) => (ctx.use(`@/components/ui/${kind.toLowerCase()}`, `${kind}${part}`), `${kind}${part}`);
 	const id = node.props.id;
 	const desc = node.props.desc;
-	const side = jsxAttrs({ side: node.props.side === "right" ? void 0 : node.props.side });
+	const side = jsxAttrs({
+		side: node.props.side === "right" ? void 0 : node.props.side,
+		className: node.props.side === "bottom" && CLASSES.Sheet.bottomCap
+	});
 	let state = jsxAttrs({ defaultOpen: node.props.open === true });
 	if (id !== void 0) {
 		const [value, set] = openState(id);
@@ -2112,7 +2260,7 @@ function dialog(node, ctx, { trigger, body } = {}) {
 	const footer = node.slots?.footer?.map((n) => n.type === "Button" && !hasBehavior(n) ? wrap(`<${ui("Close")} asChild>`, ctx.render([n]), `</${kind}Close>`) : ctx.render([n]));
 	const children = body ?? ctx.render(node.children);
 	ctx.use(`@/components/ui/${kind.toLowerCase()}`, kind);
-	return wrap(`<${kind}${state}>`, lines(trigger && wrap(`<${ui("Trigger")} asChild>`, trigger, `</${kind}Trigger>`), wrap(`<${ui("Content")}${side}${desc === void 0 ? " aria-describedby={undefined}" : ""}>`, lines(wrap(`<${ui("Header")}>`, lines(`<${ui("Title")}>${text(node.label)}</${kind}Title>`, desc !== void 0 && `<${ui("Description")}>${text(desc)}</${kind}Description>`), `</${kind}Header>`), children && wrap(`<div className="${CLASSES[kind].body}">`, children, "</div>"), footer && wrap(`<${ui("Footer")}>`, lines(...footer), `</${kind}Footer>`)), `</${kind}Content>`)), `</${kind}>`);
+	return wrap(`<${kind}${state}>`, lines(trigger && wrap(`<${ui("Trigger")} asChild>`, trigger, `</${kind}Trigger>`), wrap(`<${ui("Content")}${side}${desc === void 0 ? " aria-describedby={undefined}" : ""}>`, lines(wrap(`<${ui("Header")}>`, lines(`<${ui("Title")}>${text(node.label)}</${kind}Title>`, desc !== void 0 && `<${ui("Description")}>${text(desc)}</${kind}Description>`), `</${kind}Header>`), children && wrap(`<div className="${cx(CLASSES[kind].body, node.props.side === "bottom" && CLASSES.Sheet.bottomBody)}">`, children, "</div>"), footer && wrap(`<${ui("Footer")}>`, lines(...footer), `</${kind}Footer>`)), `</${kind}Content>`)), `</${kind}>`);
 }
 /**
 * The Sidebar toggle that shows the Sidebar's `nav` on phones: a ghost icon Button, hidden from md:, that opens a left
@@ -2151,23 +2299,39 @@ const EMITTERS = {
 	/**
 	* With a Sidebar: a page shell, the sidebar column beside <main>. On phones the column hides and a SheetTrigger
 	* before the title opens the Sidebar in a left Sheet. The shared Sidebar is <AppSidebar> (app-sidebar.tsx) in both.
+	* With a TabBar: <AppTabBar> (app-tab-bar.tsx) in its slot ends <main>, and it replaces the SheetTrigger on phones.
 	*/
 	Screen: (node, ctx) => {
 		const c = CLASSES.Screen;
 		const subtitle = node.props.subtitle;
 		const actions = node.slots?.actions;
-		const { sidebar, isShared, body } = screenParts(node, ctx.sidebar);
+		const { sidebar, isShared, tabBar, body } = screenParts(node, ctx);
 		if (isShared) ctx.use("./app-sidebar", "AppSidebar");
+		if (tabBar) ctx.use("./app-tab-bar", "AppTabBar");
 		const nav = sidebar && (isShared ? `<AppSidebar${jsxAttrs({ current: node.props.id })} />` : ctx.render([sidebar]));
 		const title = `<h1 className="${c.title}">${text(node.label)}</h1>`;
-		const header = lines(nav ? wrap(`<div className="${c.titleRow}">`, lines(sidebarSheet(ctx, nav), title), "</div>") : title, subtitle !== void 0 && `<p className="${c.subtitle}">${text(subtitle)}</p>`, actions && wrap(`<div className="${c.actions}">`, ctx.render(actions), "</div>"));
-		const main = wrap(`<main className="${nav ? c.main : c.root}">`, lines(wrap(`<header className="${cx(c.header, actions && c.headerWithActions)}">`, header, "</header>"), wrap(`<div className="${c.body}">`, ctx.render(body), "</div>")), "</main>");
+		const back = backButton(node);
+		const lead = lines(nav && !tabBar && sidebarSheet(ctx, nav), back && ctx.render([back]));
+		const header = lines(lead ? wrap(`<div className="${c.titleRow}">`, lines(lead, title), "</div>") : title, subtitle !== void 0 && `<p className="${c.subtitle}">${text(subtitle)}</p>`, actions && wrap(`<div className="${c.actions}">`, ctx.render(actions), "</div>"));
+		const main = wrap(`<main className="${nav ? c.main : c.root}">`, lines(wrap(`<header className="${cx(c.header, actions && c.headerWithActions)}">`, header, "</header>"), wrap(`<div className="${c.body}">`, ctx.render(body), "</div>"), tabBar && wrap(`<div className="${cx(CLASSES.TabBar.slot, nav && CLASSES.TabBar.withSidebar)}">`, `<AppTabBar${jsxAttrs({ current: node.props.id })} />`, "</div>")), "</main>");
 		if (!nav) return main;
 		const column = wrap(`<aside className="${CLASSES.Sidebar.root}">`, nav, "</aside>");
 		return wrap(`<div className="${c.shell}">`, lines(column, main), "</div>");
 	},
 	/** The Sidebar's nav: the Screen puts it in its column and in the Sheet of its Sidebar toggle. */
 	Sidebar: (node, ctx) => wrap(`<nav className="${CLASSES.Sidebar.nav}">`, ctx.render(node.children), "</nav>"),
+	/** AppTabBar's nav, its Links in the bar's look: the current one is the Link whose to= is the `current` prop. */
+	TabBar: (node, ctx) => {
+		const c = CLASSES.TabBar;
+		const links = node.children.map((link) => {
+			const to = link.props.to;
+			return screenLink(ctx, to, {
+				"aria-current": { expr: `current === ${JSON.stringify(to)} ? "page" : undefined` },
+				className: c.link
+			}, lines(icon(ctx, link.props.icon, c.icon), text(link.label)));
+		});
+		return wrap(`<nav className="${c.nav}">`, lines(...links), "</nav>");
+	},
 	/** In the shared Sidebar (AppSidebar) the active Link is the one whose to= is the `current` prop. */
 	Link: (node, ctx) => {
 		const { to, active } = node.props;
@@ -2323,11 +2487,13 @@ const EMITTERS = {
 		const disabled = node.props.disabled === true || loading;
 		const to = disabled ? void 0 : node.props.to;
 		const opens = node.props.opens === void 0 ? "" : ` onClick={() => ${openState(node.props.opens)[1]}(true)}`;
+		const className = node.props.floating === true && floatingClasses(ctx.screen, ctx);
 		const tag = `<Button${jsxAttrs({
 			variant: variant !== "default" && variant,
 			size: shadcnSize,
 			disabled,
-			asChild: to !== void 0
+			asChild: to !== void 0,
+			className
 		})}${opens}>`;
 		ctx.use("@/components/ui/button", "Button");
 		const glyph = loading ? icon(ctx, "loader-circle", c.spinner) : node.props.icon !== void 0 && icon(ctx, node.props.icon);
@@ -2430,23 +2596,27 @@ const EMITTERS = {
 /** The names `--router` takes. */
 const ROUTER_NAMES = Object.keys(ROUTERS);
 /** Screen ids the export needs for its own files, with what for: `check` refuses them (CheckOptions). */
-const RESERVED_SCREEN_IDS = /* @__PURE__ */ new Map([["app-sidebar", "for the shared Sidebar"]]);
+const RESERVED_SCREEN_IDS = /* @__PURE__ */ new Map([["app-sidebar", "for the shared Sidebar"], ["app-tab-bar", "for the TabBar"]]);
 /**
 * The shadcn Export target: file name → TSX, one file per Screen, named after its id, plus `app-sidebar.tsx` for
-* the shared Sidebar (RESERVED_SCREEN_IDS keeps that name free).
+* the shared Sidebar and `app-tab-bar.tsx` for the TabBar (RESERVED_SCREEN_IDS keeps those names free).
 */
 function exportShadcn(document, { router } = {}) {
-	const { sidebar } = document;
+	const { sidebar, tabBar } = document;
 	const options = {
 		paths: nodePaths(document),
 		router,
 		sidebar,
+		tabBar,
 		clashes: /* @__PURE__ */ new Set()
 	};
 	const file = (signature, node) => componentFile(signature, node, options);
-	const screens = document.screens.map((screen) => [`${screen.props.id}.tsx`, file(`${componentName(screen.props.id)}()`, screen)]);
-	if (!sidebar) return Object.fromEntries(screens);
-	return Object.fromEntries([["app-sidebar.tsx", file("AppSidebar({ current }: { current: string })", sidebar)], ...screens]);
+	const signature = "({ current }: { current: string })";
+	return Object.fromEntries([
+		...sidebar ? [["app-sidebar.tsx", file(`AppSidebar${signature}`, sidebar)]] : [],
+		...tabBar ? [["app-tab-bar.tsx", file(`AppTabBar${signature}`, tabBar)]] : [],
+		...document.screens.map((screen) => [`${screen.props.id}.tsx`, file(`${componentName(screen.props.id)}()`, screen)])
+	]);
 }
 /** `order-details` → `OrderDetailsScreen`; `2026-report` → `Screen2026ReportScreen` (no identifier starts with a digit). */
 const componentName = (id) => `${pascalCase(id, "Screen")}Screen`;
@@ -2495,6 +2665,7 @@ function renderFile(node, { paths, ...shared }) {
 	const ctx = (n) => ({
 		...shared,
 		path: paths.get(n),
+		screen: node,
 		use,
 		id,
 		hook,
@@ -2540,8 +2711,8 @@ const COMMANDS = {
 			viewport: { type: "string" }
 		},
 		run(file, flags, io) {
-			const viewport = flags.viewport ?? "desktop";
-			if (!Object.hasOwn(VIEWPORTS, viewport)) {
+			const viewport = flags.viewport;
+			if (viewport !== void 0 && !Object.hasOwn(VIEWPORTS, viewport)) {
 				io.stderr(`skizo preview: ${badFlag("viewport", viewport, Object.keys(VIEWPORTS))}\n`);
 				return 2;
 			}
@@ -2549,7 +2720,7 @@ const COMMANDS = {
 			const build = () => {
 				const document = loadChecked(file, io);
 				if (typeof document === "number") return document;
-				const html = renderPreview(document, viewport);
+				const html = renderPreview(document, viewport ?? (document.tabBar ? "phone" : "desktop"));
 				writeFileSync(resolve(io.cwd, out), html);
 				io.stdout(`wrote ${out}\n`);
 				return html;
@@ -2606,7 +2777,7 @@ const USAGE = `Usage: skizo <command>   (alias: skz)
   skizo guide                                          print the Guide to the Skizo language
   skizo check   <file.skz> [--json]                    report every error in a file
   skizo preview <file.skz> [--watch]                   write <file>.html; --watch serves it with live reload
-                [--viewport desktop|tablet|phone]      open it at this width (default desktop)
+                [--viewport desktop|tablet|phone]      open it at this width (default desktop; phone with a TabBar)
   skizo export  <file.skz> --target shadcn [--out dir] write one React file per Screen
                 [--router next|react-router]           write links with the Link of the router
 
