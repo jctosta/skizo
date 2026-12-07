@@ -24,6 +24,18 @@ export function screenParts(screen: Node, shared?: Node) {
   return { sidebar, isShared: !own && sidebar !== undefined, body: own ? screen.children.slice(1) : screen.children };
 }
 
+/** The Button a Screen's back= puts before its title: icon-only, named "Back", going to that Screen. */
+export const backButton = (screen: Node): Node | undefined =>
+  screen.props.back === undefined
+    ? undefined
+    : {
+        type: "Button",
+        label: "Back",
+        props: { variant: "ghost", size: "md", icon: "arrow-left", "icon-only": true, to: screen.props.back },
+        children: [],
+        line: screen.line,
+      };
+
 const ARROWS = { none: "", up: "↑", down: "↓" };
 /** A Stat's hint line: its trend arrow, then hint=; "" when it has neither. */
 export const statHint = (node: Node) => [ARROWS[node.props.trend as keyof typeof ARROWS], node.props.hint].filter(Boolean).join(" ");

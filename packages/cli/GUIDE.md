@@ -16,7 +16,7 @@ Type "Label" flag key=value key="value with spaces"
 - A line that is only a string is a text paragraph: `"Some text"`.
 - `| a | b | c` lines are Table or Chart rows. `//` starts a comment line.
 - Lowercase slot words group children: `actions` (Screen/Card header actions), `footer` (Card/Dialog/Sheet footer).
-- Any element can take `id=name`. Ids are the targets of `opens=` and `to=`.
+- Any element can take `id=name`. Ids are the targets of `opens=`, `to=` and `back=`.
 - Give content one way only: a label or `lorem=N`; `|` rows or `rows=N`; `items=` or `rows=N`.
 - `icon-only` (Button, Menu) shows only the `icon=`; the label is still required.
 
@@ -25,7 +25,7 @@ Type "Label" flag key=value key="value with spaces"
 The first enum value is the default. `size` and `gap` are always `md|sm|lg`. `icon` is a Lucide name (`plus`, `home`).
 
 ```
-Screen "Title"      id subtitle plain                top level; many per file
+Screen "Title"      id subtitle plain back           top level; many per file
 Sidebar             children: Link                   first child of Screen, or shared (see below)
 Stack / Row         gap align=start|center|end justify=start|between|end
 Grid                cols=2..6 (default 2) gap; children may set span=N
@@ -66,6 +66,7 @@ Sketches fit phones and tablets on their own. A Grid shows 1 column on phones an
 
 - `opens=id` on a `Button` shows a `Dialog` or `Sheet` on the same Screen.
 - `to=screenId` on a `Button` or `Link` goes to another `Screen` in the file. The Sidebar `Link` whose `to` is the current Screen shows as active.
+- `back=screenId` on a `Screen` puts a Back button before its title that goes to that Screen.
 - The preview switches Tabs, opens Menus and Selects, and closes Dialogs and Sheets on its own. Don't wire these.
 
 ## Example

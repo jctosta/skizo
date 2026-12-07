@@ -1,0 +1,9 @@
+// back= must name a Screen id, as to= does: a typo gets a hint, an id of another Element type is an error.
+Screen "Orders"
+  Card "Totals" id=totals
+
+Screen "Order" back=ordrs
+  "Details"
+
+Screen "Refund" back=totals
+  "Refund the order"

@@ -27,7 +27,7 @@ export const CLASSES = {
     headerWithActions: "grid-cols-[1fr_auto] gap-x-4",
     actions: "col-start-2 row-span-2 row-start-1 flex items-center gap-2 self-start justify-self-end",
     title: "text-2xl font-semibold tracking-tight",
-    /** With a Sidebar: the Sidebar toggle, then the title. */
+    /** With a Sidebar or back=: the Sidebar toggle, then the Back Button, then the title. */
     titleRow: "flex items-center gap-2",
     /** The Sidebar toggle: a ghost icon button that opens the Sidebar in a left Sheet on phones; from md: the column shows instead. */
     sidebarToggle: "md:hidden",

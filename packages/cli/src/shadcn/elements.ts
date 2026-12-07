@@ -1,5 +1,5 @@
 import { pascalCase, slugify, type Node } from "@skizo/core";
-import { chartColor, chartHasLegend, customProps, hasBehavior, lines, screenParts, statHint, type ChartType } from "../backend";
+import { backButton, chartColor, chartHasLegend, customProps, hasBehavior, lines, screenParts, statHint, type ChartType } from "../backend";
 import { CLASSES, cx, flexClasses, gridClasses, spanClasses } from "../classes";
 import { iconComponent } from "../icons";
 import { chartRows, initials, listItems, lorem, tableRows } from "../placeholder";
@@ -219,8 +219,10 @@ export const EMITTERS: Record<string, Emit> = {
     if (isShared) ctx.use("./app-sidebar", "AppSidebar");
     const nav = sidebar && (isShared ? `<AppSidebar${jsxAttrs({ current: node.props.id })} />` : ctx.render([sidebar]));
     const title = `<h1 className="${c.title}">${text(node.label!)}</h1>`;
+    const back = backButton(node);
+    const lead = lines(nav && sidebarSheet(ctx, nav), back && ctx.render([back]));
     const header = lines(
-      nav ? wrap(`<div className="${c.titleRow}">`, lines(sidebarSheet(ctx, nav), title), "</div>") : title,
+      lead ? wrap(`<div className="${c.titleRow}">`, lines(lead, title), "</div>") : title,
       subtitle !== undefined && `<p className="${c.subtitle}">${text(subtitle)}</p>`,
       actions && wrap(`<div className="${c.actions}">`, ctx.render(actions), "</div>"),
     );

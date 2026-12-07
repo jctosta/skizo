@@ -326,11 +326,12 @@ export const GROUPS = [
               id: "The target of to=. If you do not write it, Skizo makes it from the Label.",
               subtitle: "A muted line below the title.",
               plain: "Shows no shared Sidebar on this Screen, for example on a sign-in Screen.",
+              back: "Puts a Back button before the title. The button goes to the Screen with this id, for example from a detail Screen to its list.",
             },
           },
         },
         notes: ["The `actions` slot puts Elements on the right side of the header row."],
-        shadcn: "A `<main>` element with a header row for the title, the subtitle and the actions.",
+        shadcn: "A `<main>` element with a header row for the title, the subtitle and the actions. With `back=`, a ghost icon `Button` before the title links to that Screen, with the `Link` of your router when you use `--router`.",
       },
       {
         types: ["Sidebar", "Link"],

@@ -1,5 +1,5 @@
 import type { Node } from "@skizo/core";
-import { chartColor, chartHasLegend, customProps, hasBehavior, lines, screenParts, statHint, type ChartType } from "../backend";
+import { backButton, chartColor, chartHasLegend, customProps, hasBehavior, lines, screenParts, statHint, type ChartType } from "../backend";
 import { CLASSES, cx, flexClasses, gridClasses, spanClasses } from "../classes";
 import { chartRows, initials, listItems, lorem, tableRows } from "../placeholder";
 import { iconSvg } from "../icons";
@@ -74,9 +74,11 @@ export const EMITTERS: Record<string, Emit> = {
     const b = CLASSES.Button;
     // The Sheet takes the Screen's id: ids are unique in the file, so no Dialog or Sheet can have it.
     const sidebarToggle = `<button type="button" data-opens="${esc(id)}" aria-haspopup="dialog" class="${cx(b.base, b.variant.ghost, b.iconSize.md, c.sidebarToggle)}">${iconSvg("menu")}<span class="${b.hiddenLabel}">Menu</span></button>`;
+    const back = backButton(node);
+    const lead = lines(sidebar && sidebarToggle, back && button(back, ctx));
     const main = lines(
       `<header class="${cx(c.header, actions && c.headerWithActions)}">`,
-      sidebar ? div(c.titleRow, lines(sidebarToggle, title)) : title,
+      lead ? div(c.titleRow, lines(lead, title)) : title,
       subtitle !== undefined && `<p class="${c.subtitle}">${esc(subtitle)}</p>`,
       actions && div(c.actions, ctx.render(actions)),
       `</header>`,

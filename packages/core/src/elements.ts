@@ -97,10 +97,13 @@ const flex = {
  * Screens go only at the top level; that rule lives in validate.ts.
  */
 export const ELEMENTS: Record<string, ElementSpec> = {
-  /** Every Screen gets an id: the slug of its Label when it has no id=. `plain` hides the shared Sidebar. */
+  /**
+   * Every Screen gets an id: the slug of its Label when it has no id=. `plain` hides the shared Sidebar. back= puts a
+   * Back Button before the title that goes to that Screen.
+   */
   Screen: {
     label: "required",
-    props: { id: { kind: "string" }, subtitle: { kind: "string" }, plain: { kind: "flag" } },
+    props: { id: { kind: "string" }, subtitle: { kind: "string" }, plain: { kind: "flag" }, back: { kind: "ref", to: ["Screen"] } },
     children: "any",
     slots: ["actions"],
     infer(node) {
